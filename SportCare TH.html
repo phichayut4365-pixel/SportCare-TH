@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>SportCare TH</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="เว็บแอปคัดกรองอาการบาดเจ็บจากการเล่นกีฬาเบื้องต้นภาษาไทย เลือกตำแหน่งบนแผนที่ร่างกาย เช่น ข้อเท้าพลิก แล้วดูว่าเข้าข่ายเอ็นแพลง เอ็นอักเสบ หรือสงสัยกระดูกหัก มีตัวจับเวลาประคบเย็น บันทึกอาการรายวันพร้อมกราฟ และแผนฟื้นฟู 3 ระยะ แท็บติดตามอาการต้องสร้างบัญชีและเข้าสู่ระบบในเครื่องก่อนใช้งาน โทนขาวเขียวอ่อน ใช้ได้ทั้งมือถือและคอมพิวเตอร์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Prompt:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one rounded shell (header + 4 tabs + case bar) over a pale slate field; each tab is a stack of white cards. Green gradient marks the active step. */
+:root{
+  --bg:#eef8f1; --surface:#ffffff; --surface-2:#f6fbf8; --rail:#e3f3e9;
+  --line:#dcebe1; --line-2:#bcd5c5; --fg:#10261a; --muted:#55705f;
+  --b1:#15803d; --b2:#16a34a; --grad:linear-gradient(135deg,#1a9a4a,#15803d);
+  --grad-text:linear-gradient(90deg,#16a34a,#15803d);
+  --tint:#e3f6ea; --tint-fg:#166534;
+  --hot:#e11d48; --hot-bg:#fff0f3;
+  --ok:#047857; --ok-bg:#e6f6ee; --ok-ln:#a7dcc4;
+  --warn:#92400e; --warn-bg:#fff6dc; --warn-ln:#efd68a;
+  --org:#c2410c; --org-bg:#ffefe3; --org-ln:#f5bf9a;
+  --bad:#b91c1c; --bad-bg:#fdecec; --bad-ln:#f1b0b0;
+  --info:#166534; --info-bg:#e3f6ea; --info-ln:#b5e0c4;
+  --body:#cfe5d6; --body-ln:#8fb39d; --dot:#16a34a;
+  --c-rest:#0369a1; --c-move:#c2650a; --c-rom:#047857; --track:#d8eadf;
+  --ph1:#eef9f1; --ph2:#e6f6ec; --ph3:#def3e6;
+  --shadow:0 1px 2px rgba(16,38,26,.05),0 12px 28px -16px rgba(16,38,26,.22);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a1610; --surface:#0f2018; --surface-2:#152b20; --rail:#152b20;
+  --line:#22402f; --line-2:#3a5e48; --fg:#e6f4ea; --muted:#9bb8a6;
+  --b1:#4ade80; --b2:#34d399; --grad-text:linear-gradient(90deg,#4ade80,#22c55e);
+  --tint:#143222; --tint-fg:#86efac;
+  --hot:#fb7185; --hot-bg:#3a1520;
+  --ok:#34d399; --ok-bg:#0f2e25; --ok-ln:#1d5a46;
+  --warn:#fbbf24; --warn-bg:#2f250e; --warn-ln:#665016;
+  --org:#fb923c; --org-bg:#3a2112; --org-ln:#7a4521;
+  --bad:#f87171; --bad-bg:#3a1517; --bad-ln:#7a2c2f;
+  --info:#86efac; --info-bg:#143222; --info-ln:#25603f;
+  --body:#2b4a39; --body-ln:#4f7a63; --dot:#4ade80;
+  --c-rest:#38bdf8; --c-move:#fbbf24; --c-rom:#34d399; --track:#25412f;
+  --ph1:#12291c; --ph2:#102b1d; --ph3:#0f2e1d;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.6);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1610; --surface:#0f2018; --surface-2:#152b20; --rail:#152b20;
+  --line:#22402f; --line-2:#3a5e48; --fg:#e6f4ea; --muted:#9bb8a6;
+  --b1:#4ade80; --b2:#34d399; --grad-text:linear-gradient(90deg,#4ade80,#22c55e);
+  --tint:#143222; --tint-fg:#86efac;
+  --hot:#fb7185; --hot-bg:#3a1520;
+  --ok:#34d399; --ok-bg:#0f2e25; --ok-ln:#1d5a46;
+  --warn:#fbbf24; --warn-bg:#2f250e; --warn-ln:#665016;
+  --org:#fb923c; --org-bg:#3a2112; --org-ln:#7a4521;
+  --bad:#f87171; --bad-bg:#3a1517; --bad-ln:#7a2c2f;
+  --info:#86efac; --info-bg:#143222; --info-ln:#25603f;
+  --body:#2b4a39; --body-ln:#4f7a63; --dot:#4ade80;
+  --c-rest:#38bdf8; --c-move:#fbbf24; --c-rom:#34d399; --track:#25412f;
+  --ph1:#12291c; --ph2:#102b1d; --ph3:#0f2e1d;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.6);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:'Noto Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
+h1,h2,h3,h4,.disp{font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;margin:0;line-height:1.35}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b1);outline-offset:2px}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.wrap{max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* banner */
+.banner{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--warn-bg);border:1px solid var(--warn-ln);color:var(--warn);border-radius:18px;padding:12px 14px}
+.banner .ic{width:20px;height:20px}
+.banner p{flex:1 1 240px;min-width:0;font-size:13px;line-height:1.55}
+.sos{display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;text-decoration:none;font:600 13px/1 'Prompt',sans-serif;padding:10px 16px;border-radius:999px;white-space:nowrap}
+
+/* shell */
+.shell{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.hdr{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#15803d);display:grid;place-items:center;color:#fff;flex:none}
+.logo .ic{width:24px;height:24px}
+.brand h1{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.brand h1 span{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:12px;color:var(--muted);line-height:1.4;max-width:170px}
+
+/* liquid tab bar: a bead that springs between tabs, stretches with speed, merges with a trailing drop */
+.lq-wrap{position:relative;flex:1 1 420px;min-width:0}
+.lq-glow{position:absolute;inset:6px 6px -14px;border-radius:999px;background:var(--lq-c,#15803d);filter:blur(20px);opacity:.28;transition:background-color .5s;pointer-events:none}
+.lq{--lq-h:72px;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 5px;height:var(--lq-h);border-radius:999px;background:var(--rail);box-shadow:inset 0 2px 6px rgba(16,38,26,.12),inset 0 -1px 0 rgba(255,255,255,.6);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.lq:active{cursor:grabbing}
+.lq-liquid{position:absolute;inset:0;pointer-events:none;filter:url(#lqgoo) drop-shadow(0 8px 8px var(--lq-sh,rgba(21,128,61,.4)))}
+.lq-bead,.lq-tail{position:absolute;left:0;width:0;border-radius:999px;background:var(--lq-c,#15803d);transition:background-color .3s;will-change:transform}
+.lq-bead{top:5px;bottom:5px}
+.lq-tail{top:17px;bottom:17px}
+.tab{position:relative;z-index:1;border:0;background:transparent;color:var(--muted);font:500 12.5px/1.25 'Prompt',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 2px;border-radius:999px;transition:color .25s;cursor:inherit}
+.tab .ic{width:20px;height:20px}
+.tab.on{color:#fff}
+.tab:focus-visible{outline:3px solid var(--b1);outline-offset:-4px}
+@media(min-width:680px){.tab{flex-direction:row;gap:8px;font-size:14px}}
+/* tab loader: ball rolls along a track, then bounces out */
+.main{position:relative}
+.ld{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;justify-content:center;align-items:center;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));transition:opacity .22s;cursor:progress}
+.ld-brand{display:flex;align-items:center;gap:10px;font:700 22px/1 'Prompt',sans-serif;color:var(--fg);margin-bottom:14px}
+.ld-brand i{font-style:normal;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#15803d);display:grid;place-items:center;color:#fff}
+.ld-logo .ic{width:22px;height:22px}
+.ld.out{opacity:0}
+.ld-in{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:20px;padding:0 6px}
+.ld-track{--ball:44px;position:relative;width:100%;height:46px;border-radius:999px;background:linear-gradient(to bottom,var(--line-2),var(--track));box-shadow:inset 0 3px 8px rgba(16,38,26,.25),inset 0 -1px 3px rgba(255,255,255,.3),0 2px 6px rgba(16,38,26,.12)}
+@media(min-width:640px){.ld-track{--ball:56px;height:56px}}
+.ld-dash{position:absolute;left:18px;right:18px;top:50%;height:2px;margin-top:-1px;background-image:repeating-linear-gradient(to right,rgba(255,255,255,.5) 0,rgba(255,255,255,.5) 10px,transparent 10px,transparent 24px)}
+.ld-fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:linear-gradient(to right,#166534,#15803d 50%,#22c55e);box-shadow:inset 0 1px 3px rgba(255,255,255,.25)}
+.ld-glow{position:absolute;top:50%;left:0;width:0;height:22px;transform:translate(-100%,-50%);border-radius:999px;background:radial-gradient(ellipse at right,rgba(134,239,172,.7),transparent);filter:blur(8px);pointer-events:none}
+.ld-ball{position:absolute;top:50%;left:0;width:var(--ball);height:var(--ball);transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.ld-ball.go{animation:ldgo .45s ease-in forwards}
+@keyframes ldgo{to{transform:translate(calc(-50% + 90px),-50%) scale(1.7);opacity:0}}
+.ld-spin{width:100%;height:100%}
+.ld-spin svg{width:100%;height:100%;display:block}
+.ld-num{display:flex;align-items:baseline;gap:4px;color:var(--fg);font:700 28px/1 'Prompt',sans-serif;font-variant-numeric:tabular-nums}
+.ld-num span{font:600 16px 'Prompt',sans-serif;color:var(--muted)}
+.ld-lab{margin:0;font:600 12px/1.4 'Prompt',sans-serif;letter-spacing:.06em;color:var(--muted);text-align:center}
+.casebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.casebar label{display:flex;flex-direction:column;gap:4px;font:600 12.5px 'Prompt',sans-serif;color:var(--tint-fg)}
+.casebar label span{display:flex;align-items:center;gap:6px}
+.sel{appearance:none;-webkit-appearance:none;border:1px solid var(--line-2);background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23788aa3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:12px;padding:10px 34px 10px 12px;font:600 13.5px 'Prompt',sans-serif;min-width:min(100%,260px);max-width:100%;color:var(--fg);min-height:44px}
+.hint{font-size:12px;color:var(--muted);flex:1 1 260px;min-width:0;max-width:460px;line-height:1.5}
+
+.main{background:var(--bg);padding:14px;border-top:1px solid var(--line)}
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px 18px;min-width:0}
+.pill{display:inline-block;font:600 12px/1 'Prompt',sans-serif;padding:6px 11px;border-radius:999px;background:var(--tint);color:var(--tint-fg)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.head-row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;justify-content:space-between}
+.head-row>div{flex:1 1 280px;min-width:0}
+.card h2{font-size:23px;font-weight:600;margin:10px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+.ghost{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:14px;padding:10px 14px;font:500 12.5px/1.3 'Prompt',sans-serif;min-height:44px;text-align:left}
+.ghost:hover{border-color:var(--line-2);color:var(--fg)}
+.rule{border:0;border-top:1px solid var(--line);margin:18px 0 0}
+
+.sec-h{display:flex;align-items:center;gap:8px;font:600 15px 'Prompt',sans-serif;margin:26px 0 10px;color:var(--fg)}
+.sec-h .ic{color:var(--b1)}
+.sec-h:first-child{margin-top:0}
+.subh{font:600 12.5px 'Prompt',sans-serif;color:var(--muted);margin:16px 0 8px;letter-spacing:.02em}
+
+/* body map */
+.mapbox{background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;margin-top:14px}
+.mapbox .sec-h{margin:0 0 4px}
+.map{display:block;width:min(100%,330px);height:auto;margin:0 auto}
+.map .limb{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map .edge{stroke:var(--body-ln)}
+.map .fill{stroke:var(--body)}
+.map .torso{fill:var(--body);stroke:var(--body-ln);stroke-width:2}
+.map text{fill:var(--muted);font:500 10px 'Prompt',sans-serif}
+.dot{cursor:pointer}
+.dot .hit{fill:transparent}
+.dot .halo{fill:var(--hot);opacity:0}
+.dot .core{fill:var(--dot);stroke:#fff;stroke-width:2.5;transition:fill .15s}
+.dot .ring{fill:none;stroke:transparent;stroke-width:2.5}
+.dot:focus{outline:none}
+.dot:focus-visible .ring{stroke:var(--fg)}
+.dot.sel .core{fill:var(--hot)}
+.dot.sel .halo{opacity:.25;animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(.7);opacity:.35}100%{transform:scale(1.5);opacity:0}}
+.sel-label{text-align:center;font:500 13px 'Prompt',sans-serif;color:var(--muted);margin-top:8px}
+.sel-label b{color:var(--hot);font-weight:600}
+.reglist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.reg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font:500 13px/1.35 'Prompt',sans-serif;text-align:left;min-width:0;color:var(--fg)}
+.reg .d{width:9px;height:9px;border-radius:50%;background:var(--line-2);flex:none}
+.reg.has .d{background:var(--b1)}
+.reg[aria-pressed="true"]{border-color:var(--hot);background:var(--hot-bg)}
+.reg[aria-pressed="true"] .d{background:var(--hot)}
+
+/* options */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 12px;cursor:pointer;min-width:0}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--b1);flex:none}
+.opt span{display:flex;flex-direction:column;min-width:0}
+.opt b{font:500 14px/1.4 'Prompt',sans-serif}
+.opt small{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.opt.on{border-color:var(--b1);background:var(--tint)}
+.opt.on.red{border-color:var(--bad);background:var(--bad-bg)}
+details.how{margin-top:12px;border:1px dashed var(--line-2);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+details.how summary{font:600 13px 'Prompt',sans-serif;color:var(--tint-fg);cursor:pointer;min-height:28px}
+details.how ol{margin:8px 0 2px;padding-left:20px;color:var(--muted);font-size:13px}
+details.how li{margin:4px 0}
+
+/* result */
+.res{margin-top:22px;border:1.5px solid var(--lvl,var(--line));background:var(--lvb,var(--surface-2));border-radius:20px;padding:18px 16px;--ink:var(--lvc,var(--fg))}
+.res.plain{--lvl:var(--line);--lvb:var(--surface-2);border-width:1px}
+.lv-ok{--lvc:var(--ok);--lvb:var(--ok-bg);--lvl:var(--ok-ln)}
+.lv-warn{--lvc:var(--warn);--lvb:var(--warn-bg);--lvl:var(--warn-ln)}
+.lv-org{--lvc:var(--org);--lvb:var(--org-bg);--lvl:var(--org-ln)}
+.lv-bad{--lvc:var(--bad);--lvb:var(--bad-bg);--lvl:var(--bad-ln)}
+.lv-info{--lvc:var(--info);--lvb:var(--info-bg);--lvl:var(--info-ln)}
+.res-h{display:flex;gap:14px;align-items:flex-start}
+.res-ic{width:46px;height:46px;border-radius:14px;background:var(--surface);color:var(--lvc,var(--muted));display:grid;place-items:center;flex:none;border:1px solid var(--lvl,var(--line))}
+.res-ic .ic{width:24px;height:24px}
+.res-h>div{min-width:0;flex:1}
+.res h3{font-size:19px;font-weight:600;margin:8px 0 4px;color:var(--ink)}
+.res.plain h3{color:var(--fg)}
+.res p.t{font-size:14px;color:var(--fg)}
+.res p.t strong{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:500 12px/1 'Prompt',sans-serif;padding:7px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.chip.y{color:var(--ok);border-color:var(--ok-ln);background:var(--ok-bg)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.box h4{font-size:14px;font-weight:600;margin-bottom:6px}
+.box.ott{border-color:var(--lvl);}
+.ott-r{display:flex;gap:10px;align-items:flex-start}
+.ott-r .ic{width:22px;height:22px;margin-top:2px;color:var(--lvc)}
+.ott small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.5}
+.dx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.dx:first-of-type{border-top:0;padding-top:4px}
+.dx b{font:600 14px/1.4 'Prompt',sans-serif}
+.dx em{font:500 12px 'Prompt',sans-serif;font-style:normal;color:var(--muted);white-space:nowrap}
+.dx .bar{grid-column:1/-1}
+.dx p{grid-column:1/-1;font-size:13px;color:var(--muted);line-height:1.55}
+.bar{height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.note-s{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.why{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+.why li{margin:2px 0}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 18px;font:600 14px/1.2 'Prompt',sans-serif;min-height:46px;background:var(--grad);color:#fff}
+.btn.line{background:var(--surface);color:var(--fg);border:1px solid var(--line-2)}
+.btn:hover{filter:brightness(1.06)}
+
+/* timer */
+.timer{background:linear-gradient(165deg,#1f9d55,#15803d);color:#fff;border-radius:24px;padding:20px 18px;box-shadow:0 18px 30px -20px rgba(21,128,61,.7)}
+.timer .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.timer .tag{display:inline-flex;align-items:center;gap:6px;font:500 12px 'Prompt',sans-serif;background:rgba(255,255,255,.16);padding:6px 11px;border-radius:999px}
+.timer .rec{font-size:12px;opacity:.85}
+.timer h2{font-size:22px;margin:12px 0 4px}
+.timer .d{font-size:13px;opacity:.88;line-height:1.6}
+.dial{background:rgba(6,46,22,.35);border-radius:20px;padding:22px 16px 18px;margin-top:16px;text-align:center}
+#tDigits{font:700 clamp(52px,16vw,74px)/1 'Prompt',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tbar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);margin:16px 4px 10px;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:#bbf7d0;border-radius:99px;transition:width .25s linear}
+#tStatus{font-size:13px;opacity:.92}
+.durs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.dur{border:1px solid transparent;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:9px 14px;font:500 12.5px 'Prompt',sans-serif;min-height:40px}
+.dur[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.26)}
+.tbtns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.tb{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:13px;font:600 15px 'Prompt',sans-serif;min-height:50px}
+.tb.go1{background:#fff;color:#166534;border:0}
+.tb.rs{background:rgba(6,46,22,.3);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.tcaution{font-size:12px;opacity:.82;margin-top:12px;line-height:1.55}
+
+.alert{display:flex;gap:12px;align-items:flex-start;background:var(--bad-bg);border:1.5px solid var(--bad-ln);color:var(--bad);border-radius:18px;padding:14px 16px}
+.alert .ic{width:24px;height:24px;margin-top:2px}
+.alert b{font:600 15px 'Prompt',sans-serif;display:block}
+.alert span{font-size:13.5px;color:var(--fg)}
+.kicker{font:600 12.5px 'Prompt',sans-serif;color:var(--b2)}
+.guide{background:var(--tint);border:1px solid var(--info-ln);border-radius:16px;padding:14px 16px;margin-top:14px}
+.guide h4{font:600 14px 'Prompt',sans-serif;color:var(--tint-fg);margin-bottom:6px}
+.guide ul{margin:0;padding-left:20px}
+.guide li{margin:5px 0;font-size:14px}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--b1);font:600 13px 'Prompt',sans-serif;padding:10px 0;min-height:44px}
+.linkrow{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin-top:14px}
+.badge{display:inline-block;font:600 12px 'Prompt',sans-serif;padding:6px 11px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.rice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:14px}
+.rc{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
+.rc .t{display:flex;gap:10px;align-items:center}
+.rc .l{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 16px 'Prompt',sans-serif;flex:none}
+.rc b{font:600 15px 'Prompt',sans-serif}
+.rc .k{font:500 12px 'Prompt',sans-serif;color:var(--b2)}
+.rc p{font-size:13.5px;color:var(--muted);line-height:1.6}
+.rc.r1{background:var(--ph1)}.rc.r1 .l{background:#22a45a}
+.rc.r2{background:var(--ph2)}.rc.r2 .l{background:#16a34a}
+.rc.r3{background:var(--ph3)}.rc.r3 .l{background:#15803d}
+.rc.r4{background:var(--ph3)}.rc.r4 .l{background:#166534}
+.harm{background:var(--bad-bg);border:1px solid var(--bad-ln);border-radius:22px;padding:18px}
+.harm h3{font-size:18px;color:var(--bad);display:flex;gap:10px;align-items:center}
+.harm>p{font-size:13.5px;color:var(--bad);margin:4px 0 12px}
+.harm .rice{margin-top:0}
+.harm .rc{background:var(--surface);border-color:var(--bad-ln)}
+.harm .rc .l{background:transparent;color:var(--bad);border:1.5px solid var(--bad-ln);width:30px;height:30px;font-size:14px}
+.harm .rc b{color:var(--bad)}
+.er{margin:0;padding-left:20px}
+.er li{margin:6px 0;font-size:14px}
+
+/* tracking */
+.an-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--tint);color:var(--b1);flex:none}
+.an-ic .ic{width:26px;height:26px}
+.an{display:flex;gap:14px;align-items:flex-start}
+.an>div{min-width:0;flex:1}
+.an h2{font-size:21px;margin:10px 0 6px}
+.an.lv-ok .an-ic,.an.lv-warn .an-ic,.an.lv-org .an-ic,.an.lv-bad .an-ic,.an.lv-info .an-ic{background:var(--lvb);color:var(--lvc)}
+.an.lv-ok h2,.an.lv-warn h2,.an.lv-org h2,.an.lv-bad h2{color:var(--lvc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sm{display:inline-flex;align-items:center;gap:6px;font:500 12.5px 'Prompt',sans-serif;border-radius:12px;padding:9px 12px;min-height:40px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg)}
+.sm.g{border-color:var(--ok-ln);background:var(--ok-bg);color:var(--ok)}
+.sm.r{border-color:var(--bad-ln);background:var(--bad-bg);color:var(--bad)}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld>label,.lab{font:600 13px 'Prompt',sans-serif;color:var(--fg)}
+.inp{border:1px solid var(--line-2);background:var(--surface-2);border-radius:12px;padding:11px 12px;width:100%;min-height:46px;min-width:0}
+textarea.inp{min-height:84px;resize:vertical;line-height:1.5}
+.sl{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px 14px;grid-column:1/-1}
+.sl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sl-h label{font:600 13px 'Prompt',sans-serif}
+.val{font:600 12.5px 'Prompt',sans-serif;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--tint-fg);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(to right,var(--c,var(--b1)) 0 var(--p,50%),var(--track) var(--p,50%) 100%);outline-offset:6px;margin:4px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--surface);border:4px solid var(--c,var(--b1));box-shadow:0 2px 6px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--surface);border:4px solid var(--c,var(--b1))}
+.sc{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
+.seg label{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 8px;font:500 13px/1.3 'Prompt',sans-serif;min-height:46px;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label.on{border-color:var(--b1);background:var(--tint);color:var(--tint-fg)}
+.seg label:focus-within{outline:3px solid var(--b1);outline-offset:2px}
+.save{width:100%;margin-top:18px;min-height:52px;font-size:15px}
+.savemsg{min-height:22px;margin-top:8px;font-size:13px;text-align:center;color:var(--ok)}
+.chartbox{margin-top:12px;overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+svg.chart{width:100%;min-width:480px;height:auto;display:block}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .at{fill:var(--muted);font:500 11px 'Prompt',sans-serif}
+.chart .empty{fill:var(--muted);font:500 14px 'Prompt',sans-serif}
+.hist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.he{border:1px solid var(--line);background:var(--surface-2);border-radius:16px;padding:12px 14px}
+.he-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.he-h b{font:600 14px 'Prompt',sans-serif}
+.he-h b small{font:500 12px 'Noto Sans Thai',sans-serif;color:var(--muted);margin-left:6px}
+.mini{border:0;background:none;color:var(--muted);font:500 12px 'Prompt',sans-serif;padding:8px 6px;min-height:36px;display:inline-flex;gap:4px;align-items:center}
+.mini:hover{color:var(--bad)}
+.he .chips .chip{background:var(--surface)}
+.he p{font-size:13px;color:var(--muted);margin-top:8px}
+.emptyhist{border:1px dashed var(--line-2);border-radius:16px;padding:26px 14px;text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
+.clear{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--bad);font:500 12.5px 'Prompt',sans-serif;min-height:40px}
+
+/* rehab */
+.phase{border:1px solid var(--line);border-radius:20px;padding:16px 14px;margin-top:14px}
+.phase.p1{background:linear-gradient(180deg,var(--ph1),var(--surface))}
+.phase.p2{background:linear-gradient(180deg,var(--ph2),var(--surface))}
+.phase.p3{background:linear-gradient(180deg,var(--ph3),var(--surface))}
+.phase .ph-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ph-n{font:600 12px 'Prompt',sans-serif;color:#fff;padding:6px 11px;border-radius:999px;background:var(--grad)}
+.ph-t{font:500 12px 'Prompt',sans-serif;color:var(--tint-fg);background:var(--tint);padding:6px 11px;border-radius:999px}
+.phase h3{font-size:18px;margin:10px 0 2px}
+.phase .goal{font-size:13px;color:var(--muted)}
+.ck{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ck label{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px;font-size:14px;line-height:1.5;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--b2);flex:none;margin-top:2px}
+.ck label.on{border-color:var(--b2);color:var(--muted)}
+.pass{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font:500 12.5px/1.5 'Prompt',sans-serif;color:var(--b2)}
+.pass .ic{margin-top:2px}
+.rts{background:#14432a;color:#eaf1fb;border-radius:24px;padding:20px 16px}
+.rts .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.rts .row>div{flex:1 1 260px;min-width:0}
+.rts .tg{display:inline-block;font:600 12px 'Prompt',sans-serif;color:#6ee7b7;background:rgba(110,231,183,.14);padding:6px 11px;border-radius:999px;border:1px solid rgba(110,231,183,.3)}
+.rts h2{font-size:20px;margin:10px 0 4px}
+.rts .s{font-size:13px;color:#bfe3cb}
+.score{background:rgba(255,255,255,.07);border-radius:16px;padding:10px 18px;text-align:center;flex:0 0 auto!important}
+.score small{display:block;font-size:11.5px;color:#bfe3cb}
+.score b{font:700 26px 'Prompt',sans-serif;font-variant-numeric:tabular-nums;color:#fbbf24}
+.score.full b{color:#6ee7b7}
+.rts .ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:16px}
+.rts .ck label{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#eaf1fb}
+.rts .ck label.on{border-color:#6ee7b7;background:rgba(110,231,183,.1)}
+.rts .ck input{accent-color:#34d399}
+.rts-msg{margin-top:14px;font-size:13.5px;color:#d7efe0;line-height:1.6}
+.foot{border-top:1px solid var(--line);padding:18px 16px 22px;text-align:center;font-size:12px;color:var(--muted);background:var(--surface)}
+.foot b{display:block;font:600 12.5px 'Prompt',sans-serif;color:var(--fg);margin-bottom:6px}
+.foot p{max-width:680px;margin:0 auto;line-height:1.6}
+/* login: white and green, sports equipment pattern behind a centred card */
+:root{--au-bg:#f2faf5;--au-card:#ffffff;--au-field:#ffffff;--au-fg:#10261a;--au-muted:#5a7366;--au-line:#d3e6da;--au-g:#15803d;--au-g2:#166534;--au-link:#15803d;--au-ico:#16a34a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--au-bg:#0a1810;--au-card:#112419;--au-field:#0c1d14;--au-fg:#e6f4ea;--au-muted:#9bb8a6;--au-line:#24402f;--au-link:#4ade80;--au-ico:#4ade80}}
+:root[data-theme="dark"]{--au-bg:#0a1810;--au-card:#112419;--au-field:#0c1d14;--au-fg:#e6f4ea;--au-muted:#9bb8a6;--au-line:#24402f;--au-link:#4ade80;--au-ico:#4ade80}
+.authwrap{position:relative;overflow:hidden;isolation:isolate;border-radius:26px;border:1px solid var(--au-line);background:var(--au-bg);padding:32px 14px;min-height:660px;display:flex;align-items:center;justify-content:center}
+.authwrap::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 0%,rgba(34,197,94,.20),transparent 55%),radial-gradient(ellipse at 95% 100%,rgba(22,163,74,.18),transparent 55%)}
+.au-bg{position:absolute;inset:0;width:100%;height:100%;color:var(--au-ico);opacity:.3;z-index:-1;pointer-events:none}
+.au-card{position:relative;width:100%;max-width:440px;background:var(--au-card);color:var(--au-fg);border-radius:20px;overflow:hidden;box-shadow:0 24px 48px -26px rgba(21,128,61,.55),0 2px 8px rgba(16,38,26,.10);border:1px solid var(--au-line)}
+.au-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:28px 24px 6px}
+.au-logo{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#15803d);display:grid;place-items:center;color:#fff;margin-bottom:6px}
+.au-logo .ic{width:28px;height:28px}
+.au-head h2{font:600 22px/1.35 'Prompt','Noto Sans Thai',sans-serif;margin:0;color:var(--au-fg)}
+.au-head p{font-size:14px;color:var(--au-muted);max-width:320px}
+.au-body{display:flex;flex-direction:column;gap:16px;padding:18px 24px 24px}
+.au-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.au-l{font:600 13px 'Prompt','Noto Sans Thai',sans-serif;color:var(--au-fg)}
+.au-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.au-in{width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid var(--au-line);border-radius:12px;background:var(--au-field);color:var(--au-fg);font:inherit;font-size:15px}
+.au-in::placeholder{color:var(--au-muted);opacity:.75}
+.au-in:focus-visible{outline:3px solid rgba(34,197,94,.45);outline-offset:1px;border-color:var(--au-g)}
+.au-sel{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2322a35a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.au-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.au-pw{position:relative}
+.au-eye{position:absolute;top:0;right:0;width:46px;height:100%;border:0;background:none;color:var(--au-muted);display:grid;place-items:center;border-radius:0 12px 12px 0}
+.au-eye:hover{color:var(--au-fg)}
+.au-eye:focus-visible{outline:3px solid rgba(34,197,94,.45);outline-offset:-3px}
+.au-link{border:0;background:none;padding:6px 2px;color:var(--au-link);font:500 13.5px 'Prompt','Noto Sans Thai',sans-serif;cursor:pointer}
+.au-link:hover{text-decoration:underline}
+.au-ck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--au-muted);cursor:pointer}
+.au-ck input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--au-g);flex:none}
+.au-btn{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--au-g),var(--au-g2));color:#fff;font:600 15px 'Prompt','Noto Sans Thai',sans-serif;cursor:pointer}
+.au-btn:hover{filter:brightness(1.08)}
+.au-btn:disabled{opacity:.6;cursor:progress}
+.au-btn:focus-visible{outline:3px solid rgba(34,197,94,.55);outline-offset:2px}
+.authmsg{min-height:18px;margin:0;font-size:13px;line-height:1.5;color:var(--bad)}
+.au-note{margin:-4px 0 0;font-size:12px;line-height:1.55;color:var(--au-muted);text-align:center}
+.au-foot{border-top:1px solid var(--au-line);padding:12px 16px;text-align:center;font-size:13.5px;color:var(--au-muted)}
+@media(max-width:420px){.au-body{padding:16px 18px 22px}.au-head{padding:24px 18px 4px}.authwrap{padding:22px 10px}}
+.userbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 8px 6px 16px;font:500 13px 'Prompt',sans-serif;color:var(--muted)}
+.userbar b{color:var(--fg);font-weight:600}
+.userbar .ghost{min-height:40px;padding:8px 12px}
+@media(max-width:420px){.card{padding:18px 14px}.main{padding:10px}.card h2{font-size:21px}.brand p{max-width:150px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<filter id="lqgoo" x="-6%" y="-25%" width="112%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter>
+<symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+<symbol id="i-assess" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6a4 4 0 0 0 8 0V3"/><path d="M9 13v1a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="10" r="2"/></symbol>
+<symbol id="i-aid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M12 10.5v6M9 13.5h6M9 7V4.5h6V7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+<symbol id="i-rehab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5l12 7.5-12 7.5v-15z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16v.01"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6"/><path d="M15 16l2.2 2.2L21.5 14"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3.5 3.5 0 0 0 3 5.5A3 3 0 0 0 12 20V5a2.5 2.5 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3.5 3.5 0 0 1-3 5.5A3 3 0 0 1 12 20"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+</defs>
+</svg>
+
+<div class="ld" id="ld" hidden role="status" aria-live="polite"><div class="ld-in"><div class="ld-brand"><span class="ld-logo"><svg class="ic"><use href="#i-pulse"/></svg></span>SportCare <i>TH</i></div><div class="ld-track" id="ldTrack"><div class="ld-dash"></div><div class="ld-fill" id="ldFill"></div><div class="ld-glow" id="ldGlow"></div><div class="ld-ball" id="ldBall"><div class="ld-spin" id="ldSpin"></div></div></div><div class="ld-num"><b id="ldPct" style="font:inherit">0</b><span>%</span></div><p class="ld-lab" id="ldLab"></p></div></div>
+<div class="wrap">
+  <div class="banner" role="note">
+    <svg class="ic"><use href="#i-warn"/></svg>
+    <p><b>คำเตือนทางการแพทย์:</b> ข้อมูลในแอปพลิเคชันนี้ใช้เพื่อประเมินเบื้องต้นและดูแลตนเองเท่านั้น ไม่สามารถทดแทนการวินิจฉัยหรือรักษาจากแพทย์ผู้เชี่ยวชาญได้</p>
+    <a class="sos" href="tel:1669"><svg class="ic"><use href="#i-phone"/></svg>ฉุกเฉิน 1669</a>
+  </div>
+
+  <div class="shell">
+    <header class="hdr">
+      <div class="brand">
+        <div class="logo"><svg class="ic"><use href="#i-pulse"/></svg></div>
+        <div>
+          <h1 class="disp">SportCare <span>TH</span></h1>
+          <p>ผู้ช่วยดูแลอาการบาดเจ็บจากการเล่นกีฬา</p>
+        </div>
+      </div>
+      <div class="lq-wrap" id="lqWrap"><div class="lq-glow" aria-hidden="true"></div>
+      <nav class="lq" id="lq" role="tablist" aria-label="ขั้นตอนการดูแล"><div class="lq-liquid" aria-hidden="true"><i class="lq-tail" id="lqTail"></i><i class="lq-bead" id="lqBead"></i></div>
+        <button class="tab" role="tab" id="t-assess" aria-controls="p-assess" aria-selected="true" data-tab="assess"><svg class="ic"><use href="#i-assess"/></svg><span>1. ประเมินอาการ</span></button>
+        <button class="tab" role="tab" id="t-firstaid" aria-controls="p-firstaid" aria-selected="false" data-tab="firstaid" tabindex="-1"><svg class="ic"><use href="#i-aid"/></svg><span>2. ปฐมพยาบาล</span></button>
+        <button class="tab" role="tab" id="t-track" aria-controls="p-track" aria-selected="false" data-tab="track" tabindex="-1"><svg class="ic"><use href="#i-chart"/></svg><span>3. ติดตามอาการ</span></button>
+        <button class="tab" role="tab" id="t-rehab" aria-controls="p-rehab" aria-selected="false" data-tab="rehab" tabindex="-1"><svg class="ic"><use href="#i-rehab"/></svg><span>4. ฟื้นฟูร่างกาย</span></button>
+      </nav></div>
+    </header>
+
+    <div class="casebar">
+      <label for="caseSel"><span><svg class="ic"><use href="#i-link"/></svg>แฟ้มอาการที่กำลังดูแล:</span>
+        <select class="sel" id="caseSel"></select></label>
+      <p class="hint">เลือกตำแหน่งที่บาดเจ็บเพื่อแยกเก็บข้อมูลอาการ กราฟติดตาม และแผนฟื้นฟูของแต่ละจุดไม่ปะปนกัน</p>
+    </div>
+
+    <main class="main">
+      <!-- 1 ประเมิน -->
+      <section class="panel" id="p-assess" role="tabpanel" aria-labelledby="t-assess">
+        <div class="card">
+          <div class="head-row">
+            <div>
+              <span class="pill">ขั้นตอนที่ 1</span>
+              <h2>ระบบคัดกรองและประเมินอาการเบื้องต้น</h2>
+              <p class="sub">เลือกตำแหน่งที่บาดเจ็บและอาการที่พบ เพื่อประเมินระดับความรุนแรงและรับคำแนะนำเฉพาะจุด เช่น ข้อเท้าพลิกว่าเข้าข่ายเอ็นแพลง เอ็นอักเสบ หรือควรเอกซเรย์หาร่องรอยกระดูกหัก</p>
+            </div>
+            <button class="ghost" id="resetAssess" type="button" style="flex:0 1 auto"><svg class="ic"><use href="#i-reset"/></svg>ล้างข้อมูลการประเมินจุดนี้</button>
+          </div>
+          <hr class="rule">
+
+          <div class="mapbox">
+            <h3 class="sec-h"><svg class="ic"><use href="#i-user"/></svg>1. เลือกตำแหน่งที่บาดเจ็บ (แยกแฟ้มอิสระ)</h3>
+            <svg class="map" id="map" viewBox="0 0 300 524" role="group" aria-label="แผนที่ร่างกาย แตะจุดเพื่อเลือกตำแหน่งที่บาดเจ็บ"></svg>
+            <p class="sel-label" id="selLabel" aria-live="polite"></p>
+            <div class="reglist" id="regList"></div>
+          </div>
+
+          <h3 class="sec-h"><svg class="ic"><use href="#i-bolt"/></svg>2. กลไกการบาดเจ็บ (Mechanism of Injury)</h3>
+          <div class="opts" id="mechList"></div>
+
+          <h3 class="sec-h"><svg class="ic"><use href="#i-list"/></svg>3. อาการร่วมที่ตรวจพบ (เลือกได้มากกว่า 1 ข้อ)</h3>
+          <div id="symWrap"></div>
+
+          <div id="result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 2 ปฐมพยาบาล -->
+      <section class="panel" id="p-firstaid" role="tabpanel" aria-labelledby="t-firstaid" hidden>
+        <div id="faAlert"></div>
+        <div class="timer">
+          <div class="top"><span class="tag"><svg class="ic"><use href="#i-snow"/></svg>ตัวช่วยประคบเย็นอัจฉริยะ</span><span class="rec">แนะนำครั้งละ 15-20 นาที</span></div>
+          <h2>นาฬิกาจับเวลาประคบเย็น</h2>
+          <p class="d">ใช้ผ้าขนหนูห่อน้ำแข็งหรือเจลเย็น ไม่วางน้ำแข็งสัมผัสผิวหนังโดยตรง และพักผิวอย่างน้อย 45-60 นาทีก่อนประคบซ้ำ</p>
+          <div class="dial">
+            <div id="tDigits" role="timer" aria-label="เวลาที่เหลือ">15:00</div>
+            <div class="tbar"><i id="tBar"></i></div>
+            <p id="tStatus" aria-live="polite">พร้อมเริ่มจับเวลาประคบเย็น</p>
+          </div>
+          <div class="durs">
+            <button class="dur" type="button" data-min="15" aria-pressed="true">15 นาที (ข้อต่อ/ผิวตื้น)</button>
+            <button class="dur" type="button" data-min="20" aria-pressed="false">20 นาที (กล้ามเนื้อมัดใหญ่)</button>
+          </div>
+          <div class="tbtns">
+            <button class="tb go1" id="tStart" type="button"><svg class="ic"><use href="#i-play"/></svg><span>เริ่มจับเวลา</span></button>
+            <button class="tb rs" id="tReset" type="button"><svg class="ic"><use href="#i-reset"/></svg>รีเซ็ต</button>
+          </div>
+          <p class="tcaution">หยุดประคบทันทีหากผิวเปลี่ยนเป็นสีขาวซีด ชาหรือแสบมาก ผู้ที่ปลายประสาทเสื่อมจากเบาหวานหรือผิวบริเวณนั้นชา ควรปรึกษาแพทย์ก่อนประคบเย็น</p>
+        </div>
+
+        <div class="card">
+          <div class="head-row">
+            <div>
+              <span class="kicker">คำแนะนำเฉพาะจุด (อิงจากหน้าประเมิน)</span>
+              <h2 id="faTitle" style="font-size:21px;margin-top:6px">การปฐมพยาบาลเบื้องต้นทั่วไป</h2>
+            </div>
+            <label for="caseSel2" style="flex:0 1 auto;display:block"><span class="sr" style="position:absolute;left:-9999px">เปลี่ยนตำแหน่งที่บาดเจ็บ</span>
+              <select class="sel" id="caseSel2"></select></label>
+          </div>
+          <div id="faStatus"></div>
+          <div class="guide">
+            <h4 id="faGuideT">คำแนะนำทั่วไปเมื่อเกิดการบาดเจ็บจากการเล่นกีฬา:</h4>
+            <ul id="faTips"></ul>
+          </div>
+          <div class="linkrow"><button class="linkbtn" type="button" data-go="track">ไปหน้าบันทึกติดตามและวินิจฉัยระหว่างรักษา <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+        </div>
+
+        <div class="card">
+          <span class="badge">มาตรฐานสากล 48-72 ชม. แรก</span>
+          <h2 style="font-size:22px">หลักการปฐมพยาบาล R.I.C.E.</h2>
+          <p class="sub">ปฏิบัติทันทีหลังเกิดการบาดเจ็บเนื้อเยื่ออ่อน ข้อแพลง หรือกล้ามเนื้อฉีกขาด</p>
+          <div class="rice">
+            <div class="rc r1"><div class="t"><span class="l">R</span><b>Rest (พักการใช้งาน)</b></div><span class="k">หยุดเล่นทันที</span><p>หยุดกิจกรรมหรือการเล่นกีฬาทันที หลีกเลี่ยงการลงน้ำหนักหรือขยับส่วนที่บาดเจ็บ เพื่อป้องกันเนื้อเยื่อฉีกขาดเพิ่ม</p></div>
+            <div class="rc r2"><div class="t"><span class="l">I</span><b>Ice (ประคบเย็น)</b></div><span class="k">ลดบวมและปวด</span><p>ประคบเย็นด้วยถุงน้ำแข็งห่อผ้า 15-20 นาที ทุกๆ 2-3 ชั่วโมง ในช่วง 48 ชั่วโมงแรก ช่วยลดอาการปวดและบวม</p></div>
+            <div class="rc r3"><div class="t"><span class="l">C</span><b>Compression (พันกระชับ)</b></div><span class="k">จำกัดอาการบวม</span><p>ใช้ผ้ายืดพันรอบบริเวณที่บาดเจ็บให้กระชับพอดี ระวังอย่าพันแน่นเกินไป หากมีอาการชา ซีด หรือเย็น ให้คลายออกทันที</p></div>
+            <div class="rc r4"><div class="t"><span class="l">E</span><b>Elevation (ยกสูง)</b></div><span class="k">ช่วยระบายเลือดคั่ง</span><p>ยกอวัยวะส่วนที่บาดเจ็บให้อยู่สูงกว่าระดับหัวใจ (เช่น วางบนหมอนตอนนอน) เพื่อให้แรงโน้มถ่วงช่วยลดอาการบวม</p></div>
+          </div>
+        </div>
+
+        <div class="harm">
+          <h3 class="disp"><svg class="ic" style="width:24px;height:24px"><use href="#i-shield"/></svg>ข้อห้ามสำคัญใน 48-72 ชั่วโมงแรก (หลัก H.A.R.M.)</h3>
+          <p>สิ่งที่ห้ามทำเด็ดขาด เพราะจะกระตุ้นให้เลือดออกภายในและบวมอักเสบรุนแรงขึ้น</p>
+          <div class="rice">
+            <div class="rc"><div class="t"><span class="l">H</span><b>Heat (ห้ามประคบร้อน)</b></div><p>งดประคบร้อน ยาหม่องสูตรร้อน น้ำมันนวด หรือแช่น้ำอุ่น เพราะความร้อนทำให้หลอดเลือดขยายตัวและบวมมากขึ้น</p></div>
+            <div class="rc"><div class="t"><span class="l">A</span><b>Alcohol (งดแอลกอฮอล์)</b></div><p>งดดื่มเครื่องดื่มแอลกอฮอล์ เพราะทำให้หลอดเลือดขยายตัว เลือดออกในเนื้อเยื่อมากขึ้น และบดบังความรู้สึกเจ็บปวด</p></div>
+            <div class="rc"><div class="t"><span class="l">R</span><b>Running (ห้ามฝืนเล่นต่อ)</b></div><p>ห้ามฝืนวิ่งหรือกลับลงสนามทั้งที่ยังเจ็บ เสี่ยงต่อการฉีกขาดถาวรของเส้นเอ็นหรือกล้ามเนื้อ</p></div>
+            <div class="rc"><div class="t"><span class="l">M</span><b>Massage (ห้ามนวดแรง)</b></div><p>ห้ามนวด บีบ เค้น หรือดัดข้อต่อที่บาดเจ็บเฉียบพลัน เพราะจะทำลายเส้นใยกล้ามเนื้อที่กำลังซ่อมแซมตัวเอง</p></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="disp" style="font-size:17px;display:flex;gap:8px;align-items:center"><svg class="ic" style="color:var(--bad)"><use href="#i-warn"/></svg>ควรไปห้องฉุกเฉินทันทีเมื่อ</h3>
+          <ul class="er">
+            <li>ส่วนที่บาดเจ็บผิดรูป บิดเบี้ยว หรือเห็นกระดูกโผล่ออกมา</li>
+            <li>ชา อ่อนแรง ปลายมือหรือเท้าเย็นซีด คลำชีพจรไม่ได้</li>
+            <li>หมดสติ สับสน อาเจียนซ้ำ หรือปวดศีรษะรุนแรงหลังศีรษะกระแทก</li>
+            <li>ปวดคอหรือหลังรุนแรงหลังล้มหรือถูกกระแทกแรง ห้ามขยับและรอทีมกู้ชีพ</li>
+            <li>แขนขาตึงแน่นแข็งและปวดเพิ่มขึ้นเรื่อยๆ หรือมีเลือดออกไม่หยุด</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 3 ติดตาม -->
+      <section class="panel" id="p-track" role="tabpanel" aria-labelledby="t-track" hidden>
+        <div class="authwrap" id="authCard" hidden></div>
+        <div class="panel" id="trkBody" hidden>
+        <div class="userbar"><span>เข้าสู่ระบบเป็น <b id="userName"></b></span><button class="ghost" id="logoutBtn" type="button"><svg class="ic"><use href="#i-user"/></svg>ออกจากระบบ</button></div>
+        <div class="card" id="anCard"></div>
+
+        <div class="card">
+          <div class="head-row">
+            <div>
+              <span class="kicker">บันทึกประจำวันแยกตามตำแหน่ง (Per-Injury Log)</span>
+              <h2 style="font-size:21px;margin-top:6px">บันทึกติดตามอาการระหว่างรักษา</h2>
+              <p class="sub">เก็บข้อมูลต่อเนื่องเฉพาะจุดเพื่อประเมินการฟื้นตัวและตรวจจับภาวะแทรกซ้อน</p>
+            </div>
+            <span class="pill" id="trkCase" style="flex:0 0 auto"></span>
+          </div>
+          <hr class="rule">
+          <form id="trkForm" class="frm" style="margin-top:18px" novalidate>
+            <div class="fld"><label for="fDate">วันที่บันทึก</label><input class="inp" type="date" id="fDate"></div>
+            <div class="fld"><label for="fDay">วันที่ของการบาดเจ็บ (Day)</label><input class="inp" type="number" id="fDay" min="1" max="365" inputmode="numeric" value="1"></div>
+            <div class="sl" style="--c:var(--c-rest)"><div class="sl-h"><label for="fRest">1. ความปวดขณะพัก (Pain at Rest)</label><span class="val" id="vRest">3 / 10</span></div><input type="range" id="fRest" min="0" max="10" step="1" value="3"></div>
+            <div class="sl" style="--c:var(--c-move)"><div class="sl-h"><label for="fMove">2. ความปวดขณะขยับ/ลงน้ำหนัก (Pain on Move)</label><span class="val" id="vMove" style="background:var(--warn-bg);color:var(--warn)">5 / 10</span></div><input type="range" id="fMove" min="0" max="10" step="1" value="5"></div>
+            <div class="sl" style="--c:var(--c-rom)"><div class="sl-h"><label for="fRom">3. องศาการเคลื่อนไหวเทียบข้างปกติ (ROM %)</label><span class="val" id="vRom" style="background:var(--ok-bg);color:var(--ok)">50%</span></div><input type="range" id="fRom" min="0" max="100" step="5" value="50">
+              <div class="sc"><span>0% (ขยับไม่ได้)</span><span>50% (ขยับได้ครึ่งเดียว)</span><span>100% (ปกติ)</span></div></div>
+            <div class="fld" style="grid-column:1/-1"><span class="lab" id="lblSw">4. ระดับอาการบวม / ฟกช้ำ</span>
+              <div class="seg" role="radiogroup" aria-labelledby="lblSw" id="fSwell"></div></div>
+            <div class="fld" style="grid-column:1/-1"><span class="lab">5. อาการผิดปกติที่พบระหว่างวัน (ถ้ามี)</span>
+              <div class="opts" id="fFlags"></div></div>
+            <div class="fld" style="grid-column:1/-1"><label for="fNote">บันทึกเพิ่มเติม (การทำกายภาพ / ยาที่ทาน)</label><textarea class="inp" id="fNote" placeholder="เช่น ประคบเย็น 2 รอบ เริ่มบริหารท่ากางแขน"></textarea></div>
+          </form>
+          <button class="btn save" id="fSave" type="button"><svg class="ic"><use href="#i-check"/></svg>บันทึกและประมวลผลการวินิจฉัย</button>
+          <p class="savemsg" id="saveMsg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:20px">กราฟแนวโน้มความปวด vs องศาการเคลื่อนไหว (ROM)</h2>
+          <p class="sub">การฟื้นตัวที่ดี: เส้นความปวดควรลดลง ส่วนทางกับเส้นองศาการเคลื่อนไหว (%) ที่เพิ่มขึ้น</p>
+          <div class="legend"><span><i style="background:var(--c-move)"></i>ปวดขณะขยับ (0-10)</span><span><i style="background:var(--c-rest)"></i>ปวดขณะพัก (0-10)</span><span><i style="background:var(--c-rom)"></i>องศาการเคลื่อนไหว ROM (%)</span></div>
+          <div class="chartbox" id="chartBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="head-row" style="align-items:center">
+            <div style="flex:1 1 auto"><h2 style="font-size:20px;margin:0">ประวัติการบันทึกอาการรายวัน</h2></div>
+            <button class="clear" id="clearHist" type="button"><svg class="ic"><use href="#i-trash"/></svg><span>ล้างประวัติจุดนี้</span></button>
+          </div>
+          <div id="hist"></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- 4 ฟื้นฟู -->
+      <section class="panel" id="p-rehab" role="tabpanel" aria-labelledby="t-rehab" hidden>
+        <div class="card">
+          <div class="head-row">
+            <div>
+              <span class="badge">แผนฟื้นฟูทางเวชศาสตร์การกีฬา</span>
+              <h2>แนวทางการดูแลรักษาและฟื้นฟู 3 ระยะ</h2>
+              <p class="sub">ปฏิบัติตามลำดับขั้นอย่างค่อยเป็นค่อยไป <b>กฎสำคัญ: ต้องไม่มีอาการปวดแหลมขณะบริหาร</b></p>
+            </div>
+            <div class="guide" style="margin:0;flex:0 1 260px"><h4>แฟ้มการรักษาที่เชื่อมโยง:</h4><p id="rhCase" style="font-size:13px;color:var(--tint-fg)"></p></div>
+          </div>
+          <div id="rhWarn"></div>
+          <div id="phases"></div>
+        </div>
+        <div class="rts" id="rts"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <b>SportCare TH — แพลตฟอร์มให้ความรู้และติดตามอาการบาดเจ็บจากการเล่นกีฬาเบื้องต้น</b>
+      <p>อ้างอิงหลักการปฐมพยาบาลและเวชศาสตร์การกีฬามาตรฐาน (R.I.C.E. / H.A.R.M. และ Progressive Rehabilitation, Ottawa Ankle Rules, Ottawa Knee Rule) หากมีอาการรุนแรง โปรดปรึกษาแพทย์หรือนักกายภาพบำบัด ข้อมูลที่บันทึกถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+document.documentElement.lang='th';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var ic=function(n,cl){return '<svg class="ic'+(cl?' '+cl:'')+'"><use href="#i-'+n+'"/></svg>'};
+
+/* ---------- data ---------- */
+var REGIONS=[
+ {id:'head',n:'ศีรษะ',ty:'axial'},{id:'neck',n:'คอ',ty:'axial'},
+ {id:'shoulder',n:'หัวไหล่',ty:'upper'},{id:'elbow',n:'ข้อศอก',ty:'upper'},
+ {id:'wrist',n:'ข้อมือ / มือ / นิ้ว',ty:'upper'},{id:'back',n:'หลังส่วนล่าง / เอว',ty:'axial'},
+ {id:'thigh',n:'ต้นขา (ด้านหน้า/ด้านข้าง)',ty:'lower'},{id:'hamstring',n:'กล้ามเนื้อแฮมสตริง (ต้นขาด้านหลัง)',ty:'lower'},
+ {id:'knee',n:'หัวเข่า',ty:'lower'},{id:'shin',n:'หน้าแข้ง',ty:'lower'},
+ {id:'calf',n:'น่อง',ty:'lower'},{id:'achilles',n:'เอ็นร้อยหวาย',ty:'lower'},
+ {id:'ankle',n:'ข้อเท้า / ฝ่าเท้า',ty:'lower'}
+];
+var REG={};REGIONS.forEach(function(r){REG[r.id]=r});
+var DOTS={head:[150,52],neck:[150,91],shoulder:[205,112],elbow:[234,192],wrist:[248,262],back:[150,200],thigh:[126,284],hamstring:[176,292],knee:[122,344],shin:[120,404],calf:[180,392],achilles:[181,452],ankle:[114,486]};
+
+var MECH=[
+ {id:'m1',t:'บิดหมุน / ข้อพลิกผิดจังหวะ',d:'เช่น ข้อเท้าพลิก เข่าบิดขณะเปลี่ยนทิศทาง',w:{lig:2,fx:1}},
+ {id:'m2',t:'ถูกกระแทกโดยตรง / ล้มกระแทก',d:'เช่น ปะทะกับผู้เล่นอื่น ล้มหัวไหล่หรือเข่ากระแทกพื้น',w:{fx:2,mus:1}},
+ {id:'m3',t:'ยืดกระชาก / ออกตัวกะทันหัน',d:'เช่น เร่งสปรินต์ เตะลูกแรง หรือกล้ามเนื้อถูกยืดเกินพิกัด',w:{mus:2,ten:2}},
+ {id:'m4',t:'ใช้งานซ้ำๆ สะสม (ไม่มีอุบัติเหตุเฉียบพลัน)',d:'เช่น ซ้อมหนักต่อเนื่อง วิ่งระยะไกล ตีลูกซ้ำๆ',w:{ten:2,str:2,mus:1}}
+];
+function mechW(rk,m){
+  if(rk==='head')return m.id==='m2'?{cns:2,fx:1}:{cns:1};
+  if(rk==='neck'||rk==='back')return m.id==='m2'?{spn:2,fx:1}:(m.id==='m4'?{mus:2}:{mus:1,spn:1});
+  return m.w;
+}
+
+var COMMON={
+ c1:['อวัยวะผิดรูป / บิดเบี้ยว / เห็นกระดูกโผล่','สงสัยกระดูกหักหรือข้อเคลื่อนหลุด',3,{fx:3,lig:1}],
+ c2:['ชา อ่อนแรง หรือปลายมือ/เท้าเย็นซีด','สัญญาณอันตรายต่อเส้นประสาทหรือหลอดเลือด',3,{nrv:4}],
+ c4:['ได้ยินเสียง “ป๊อป” หรือ “ลั่น” ตอนบาดเจ็บ','อาจมีการฉีกขาดของเส้นเอ็นหรือกล้ามเนื้อ',1,{lig:2,ten:2,fx:1}],
+ c5:['บวมโตอย่างรวดเร็วภายใน 1-2 ชั่วโมง','บ่งชี้ว่าอาจมีเลือดออกในข้อหรือเนื้อเยื่อ',1,{lig:2,fx:2,mus:1}],
+ c6:['รู้สึกข้อหลวม ไม่มั่นคง หรือข้อทรุด','เส้นเอ็นยึดข้ออาจได้รับบาดเจ็บ',1,{lig:3}],
+ c7:['กดเจ็บแหลมเฉพาะจุดบนแนวกระดูก','เจ็บแปลบเมื่อกดตรงกระดูกโดยตรง ไม่ใช่เนื้อรอบๆ',2,{fx:3}],
+ c8:['ปวดมากแม้นั่งพัก หรือปวดจนนอนไม่หลับ','ควรให้บุคลากรทางการแพทย์ประเมินเพิ่ม',1,{fx:1,lig:1,ten:1}],
+ c9:['ปวดตึงเฉพาะจุดเมื่อกดหรือขยับ','อาการบาดเจ็บกล้ามเนื้อ/เอ็นระดับเล็กน้อย',0,{mus:2,lig:1,ten:1}],
+ c10:['ฟกช้ำเล็กน้อย ยังพอขยับใช้งานได้','เส้นเลือดฝอยใต้ผิวหนังแตกเล็กน้อย',0,{mus:1,lig:1}]
+};
+var C3={
+ lower:['เดินลงน้ำหนักไม่ได้ครบ 4 ก้าว','นับทั้งทันทีหลังบาดเจ็บและตอนนี้ หรือใช้ขาข้างนั้นรับน้ำหนักไม่ได้เลย',2,{fx:2,lig:1}],
+ upper:['ยกหรือใช้งานแขน/มือข้างนั้นไม่ได้เลย','เช่น กำมือไม่ได้ ยกแขนไม่ขึ้น หรือเอามือยันพื้นแล้วเจ็บมาก',2,{fx:2,lig:1,ten:1}],
+ axial:['ขยับหรือลุกยืนเดินไม่ได้เลยเพราะเจ็บ','เจ็บมากจนทำกิจวัตรพื้นฐานไม่ไหว',2,{fx:2,spn:1}]
+};
+var CMALL=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+var CMMUS=['c1','c2','c3','c4','c5','c7','c8','c9','c10'];
+var CM={head:[],neck:['c2','c3','c8','c9'],back:['c2','c3','c8','c9'],thigh:CMMUS,hamstring:CMMUS,calf:CMMUS,shin:CMMUS,achilles:CMMUS};
+
+var SP={
+head:[
+ ['hd1','หมดสติแม้เพียงชั่วครู่ หรือจำเหตุการณ์ไม่ได้','สัญญาณสำคัญของสมองกระทบกระเทือน',3,{cns:4}],
+ ['hd2','อาเจียนซ้ำ ปวดหัวรุนแรงขึ้นเรื่อยๆ ซึม สับสน หรือชัก','สัญญาณอันตรายของสมองหรือเลือดออกในกะโหลก',3,{cns:5}],
+ ['hd3','เลือดหรือน้ำใสไหลออกจากหู จมูก หรือเห็นภาพซ้อน รูม่านตาไม่เท่ากัน','อาจมีกระดูกกะโหลกแตกหรือสมองได้รับบาดเจ็บ',3,{cns:4,fx:3}],
+ ['hd4','มึนงง ปวดหัว เวียนหัว ไวต่อแสงหรือเสียง','เข้าได้กับสมองกระทบกระเทือนเล็กน้อย ต้องหยุดเล่นและให้แพทย์ตรวจ',2,{cns:4}],
+ ['hd5','กดเจ็บที่ใบหน้า กราม หรือฟันหัก','อาจมีกระดูกใบหน้าหรือกรามร้าว',2,{fx:3}],
+ ['hd6','หนังศีรษะบวมนูนหรือฟกช้ำเล็กน้อย ไม่มีอาการอื่น','ฟกช้ำผิวเผิน แต่ยังต้องเฝ้าสังเกตอาการ 24 ชม.',0,{mus:1}]
+],
+neck:[
+ ['n1','กดเจ็บตรงกลางแนวกระดูกสันหลังคอ หรือขยับคอไม่ได้หลังถูกกระแทกแรง','ประคองคอไม่ให้ขยับ และเรียกรถพยาบาล',3,{spn:5,fx:3}],
+ ['n2','ชา แสบร้อน หรืออ่อนแรงที่แขนหรือมือหลังกระแทกคอ','สงสัยรากประสาทหรือไขสันหลังถูกกระทบ',3,{spn:4,nrv:2}],
+ ['n3','คอแข็งเกร็ง ปวดตึงกล้ามเนื้อข้างคอ','มักเป็นกล้ามเนื้อคอตึงหรือเคล็ด',0,{mus:3}],
+ ['n4','ปวดร้าวลงแขนหรือชานิ้วเป็นพักๆ','อาจมีรากประสาทถูกกด ควรให้แพทย์ตรวจ',1,{spn:3}]
+],
+shoulder:[
+ ['sh0','ปวดไหล่ร่วมกับแน่นหน้าอก หายใจลำบาก หรือเหงื่อแตก','อาจไม่ใช่การบาดเจ็บจากกีฬา อาจเป็นโรคหัวใจ',3,{nrv:3}],
+ ['sh1','ยกแขนไม่ขึ้น หรือยกได้แต่อ่อนแรงทันทีหลังบาดเจ็บ','สงสัยเอ็นกล้ามเนื้อหมุนไหล่ (Rotator cuff) ฉีก',2,{ten:4}],
+ ['sh2','ไหล่หลุด รู้สึกว่าหัวไหล่ไม่อยู่ที่ หรือกระดูกไหปลาร้านูนผิดรูป','สงสัยข้อไหล่เคลื่อนหรือข้อต่อไหปลาร้า (AC) ฉีก',2,{lig:4,fx:1}],
+ ['sh3','กดเจ็บกลางกระดูกไหปลาร้า มักเกิดหลังล้มไหล่กระแทก','สงสัยกระดูกไหปลาร้าหัก',2,{fx:4}],
+ ['sh4','เสียวแปลบเวลายกแขนเหนือศีรษะหรือเวลาขว้าง','เอ็นรอบไหล่อักเสบหรือถูกบีบ',0,{ten:3}],
+ ['sh5','ปวดร้าวลงแขน ชาปลายนิ้ว','อาจมีรากประสาทจากคอเกี่ยวข้อง',2,{spn:2,nrv:2}]
+],
+elbow:[
+ ['el1','กดเจ็บที่ปุ่มกระดูกด้านนอกข้อศอก','เข้าได้กับเอ็นอักเสบ (Tennis elbow)',0,{ten:4}],
+ ['el2','กดเจ็บที่ปุ่มกระดูกด้านในข้อศอก','เข้าได้กับเอ็นอักเสบ (Golfer’s elbow)',0,{ten:4}],
+ ['el3','เหยียดศอกไม่สุดหลังล้มเอามือยัน และบวมรอบข้อ','สงสัยกระดูกบริเวณข้อศอกร้าวหรือหัก',2,{fx:4}],
+ ['el4','กดเจ็บที่ปลายกระดูกด้านหลังข้อศอก','ตำแหน่งปุ่มกระดูกศอก (Olecranon) อาจหัก',2,{fx:3,ten:1}]
+],
+wrist:[
+ ['w1','กดเจ็บที่แอ่งหลังโคนหัวแม่มือ','สงสัยกระดูกสแคฟฟอยด์ร้าว ซึ่งเอกซเรย์ครั้งแรกอาจมองไม่เห็น',2,{fx:4}],
+ ['w2','ล้มเอามือยัน ข้อมือบวมเจ็บและขยับไม่สุด','กระดูกข้อมือหรือปลายกระดูกเรเดียสหักพบบ่อย',2,{fx:3,lig:1}],
+ ['w3','ปลายนิ้วตก งอหรือเหยียดนิ้วไม่ได้','สงสัยเอ็นนิ้วฉีกหรือหลุด (เช่น Mallet finger)',2,{ten:4}],
+ ['w4','ข้อนิ้วบวมเขียว นิ้วเบี้ยว หลังโดนลูกบอลกระแทก','เส้นเอ็นข้อนิ้วแพลง (Jammed finger) หรือกระดูกร้าว',1,{lig:3,fx:2}]
+],
+back:[
+ ['lb1','ชารอบก้นหรือขาหนีบ กลั้นปัสสาวะหรืออุจจาระไม่อยู่','สัญญาณอันตรายของรากประสาทหาง (Cauda equina)',3,{spn:5,nrv:3}],
+ ['lb2','ขาอ่อนแรง ยกปลายเท้าไม่ขึ้น หรือชาขาทั้งสองข้าง','รากประสาทหรือไขสันหลังถูกกดทับ',3,{spn:5}],
+ ['lb3','กดเจ็บแหลมตรงแนวกระดูกสันหลังหลังล้มหรือถูกกระแทก','สงสัยกระดูกสันหลังหักหรือร้าว',2,{fx:3,spn:3}],
+ ['lb4','ปวดร้าวลงขาไปเหนือเข่าหรือใต้เข่า','รากประสาทถูกระคายเคือง (ปวดร้าวลงขา)',1,{spn:3}],
+ ['lb5','ปวดเสียวด้านหลังเอวเวลาแอ่นหลังหรือบิดตัว (นักกีฬาวัยรุ่น)','อาจมีกระดูกสันหลังร้าวจากการใช้งานซ้ำ',1,{str:3}],
+ ['lb6','ปวดตึงกล้ามเนื้อข้างสันหลัง ก้มเงยแล้วเจ็บ','มักเป็นกล้ามเนื้อหลังเกร็งหรือเคล็ด',0,{mus:3}]
+],
+thigh:[
+ ['t1','ต้นขาตึงแข็งเหมือนหิน บวมมาก และปวดรุนแรงขึ้นเรื่อยๆ','อาจเป็นเลือดคั่งตึงในช่องกล้ามเนื้อ (Compartment syndrome) ต้องรีบตรวจ',3,{mus:2,nrv:3}],
+ ['t2','เจ็บลึกตรงกระดูกต้นขาเวลาเดินหรือกระโดด','สงสัยกระดูกร้าวจากความล้า โดยเฉพาะผู้วิ่งระยะไกล',2,{str:3,fx:3}],
+ ['t3','ถูกเข่ากระแทกต้นขา บวมช้ำเป็นก้อน งอเข่าได้น้อยลง','กล้ามเนื้อฟกช้ำลึก (Contusion)',1,{mus:4}],
+ ['t4','เสียวที่ต้นขาหรือขาหนีบเวลาเตะ งอสะโพก','กล้ามเนื้อต้นขาด้านหน้าหรือเอ็นขาหนีบตึง',0,{mus:3,ten:1}]
+],
+hamstring:[
+ ['h1','เหมือนถูกกระชากหรือเสียงป๊อปกลางการวิ่งสปรินต์','อาการเด่นของกล้ามเนื้อแฮมสตริงฉีก',1,{mus:4,ten:1}],
+ ['h2','รอยช้ำแนวใหญ่ด้านหลังต้นขาภายใน 24 ชั่วโมง','บ่งชี้กล้ามเนื้อฉีกระดับปานกลางขึ้นไป',1,{mus:3}],
+ ['h3','คลำพบร่องบุ๋มหรือก้อนกลางกล้ามเนื้อ','อาจฉีกขาดมาก ควรให้แพทย์ตรวจ',2,{mus:4,ten:2}],
+ ['h4','ปวดที่ตุ่มกระดูกนั่งใต้ก้น และเดินไม่ได้','สงสัยเอ็นหลุดดึงชิ้นกระดูก (Avulsion)',2,{ten:3,fx:2}],
+ ['h5','เหยียดเข่าหรือยกขาตรงแล้วเจ็บตึง','กล้ามเนื้อตึงเกร็งหรือฉีกเล็กน้อย',0,{mus:3}]
+],
+knee:[
+ ['k1','กดเจ็บที่ปลายกระดูกน่องด้านนอกใต้เข่า','ตำแหน่งตรวจตามกฎ Ottawa Knee Rule',2,{fx:4}],
+ ['k2','กดเจ็บชัดที่กระดูกสะบ้า (ไม่เจ็บจุดอื่นรอบเข่า)','ตำแหน่งตรวจตามกฎ Ottawa Knee Rule',2,{fx:4}],
+ ['k3','งอเข่าได้ไม่ถึง 90 องศา','ตามกฎ Ottawa Knee Rule',2,{fx:3,lig:1}],
+ ['k4','อายุ 55 ปีขึ้นไป','เป็นเกณฑ์ประกอบตามกฎ Ottawa Knee Rule',2,{fx:2}],
+ ['k5','เข่าล็อค ติดขัด งอหรือเหยียดไม่สุด','สงสัยหมอนรองกระดูกฉีกหรือมีชิ้นส่วนติดในข้อ',1,{lig:3}],
+ ['k6','เจ็บแนวข้อเข่าด้านในหรือด้านนอกเวลาบิดหรือเดิน','เอ็นข้างเข่าหรือหมอนรองกระดูก',0,{lig:2}],
+ ['k7','เจ็บรอบสะบ้าเวลาขึ้นลงบันไดหรือนั่งนาน (ใช้งานสะสม)','เอ็นรอบสะบ้าอักเสบหรือแรงกดที่สะบ้า',0,{ten:3}]
+],
+shin:[
+ ['s1','หน้าแข้งตึงแน่น ปวดมากขึ้นเรื่อยๆ และชาที่หลังเท้า หลังกระแทกแรง','อาจเป็นเลือดคั่งตึงในช่องกล้ามเนื้อ ต้องรีบตรวจ',3,{nrv:4,mus:1}],
+ ['s2','กดเจ็บแหลมจุดเดียวบนกระดูกหน้าแข้ง หรือเดินกระแทกแล้วเจ็บ','สงสัยกระดูกหน้าแข้งร้าวจากความล้า',2,{str:4,fx:2}],
+ ['s3','ถูกกระแทกที่หน้าแข้งโดยตรง แล้วบวมช้ำมาก','กระดูกหรือเยื่อหุ้มกระดูกช้ำ',1,{fx:2,mus:2}],
+ ['s4','เจ็บเป็นแนวยาวตามขอบกระดูกด้านใน ดีขึ้นเมื่ออุ่นเครื่อง','เข้าได้กับเยื่อหุ้มกระดูกอักเสบ (Shin splints)',0,{str:4}]
+],
+calf:[
+ ['cf1','น่องบวมแดงร้อนปวดข้างเดียวโดยไม่มีอุบัติเหตุชัดเจน หรือหลังเดินทางไกล','ต้องแยกลิ่มเลือดในหลอดเลือดดำ (DVT) ตรวจในวันนั้น',3,{vas:5}],
+ ['cf2','เหมือนถูกตีที่น่องทันที เสียงป๊อป และเดินเขย่งไม่ได้','กล้ามเนื้อน่องหรือเอ็นร้อยหวายฉีก',2,{mus:4,ten:2}],
+ ['cf3','น่องเกร็งแข็งเป็นก้อน ยืดแล้วดีขึ้น','มักเป็นตะคริวหรือกล้ามเนื้อตึง',0,{mus:3}]
+],
+achilles:[
+ ['e1','ได้ยินเสียงเหมือนถูกเตะหรือถูกตีที่หลังส้นเท้า','อาการเด่นของเอ็นร้อยหวายขาด',2,{ten:5}],
+ ['e2','เขย่งปลายเท้าข้างเดียวไม่ได้','สัญญาณสำคัญของเอ็นร้อยหวายขาด',2,{ten:4}],
+ ['e3','คลำพบร่องบุ๋มหรือช่องว่างเหนือส้นเท้า','บ่งชี้เอ็นฉีกขาด ควรให้แพทย์ตรวจโดยเร็ว',2,{ten:4}],
+ ['e4','เอ็นบวมหนาเป็นก้อน กดเจ็บเหนือส้นเท้า','เอ็นร้อยหวายอักเสบสะสม',1,{ten:3}],
+ ['e5','ตึงเจ็บช่วงเช้าหรือเริ่มวิ่ง แต่ดีขึ้นเมื่ออุ่นเครื่อง','เข้าได้กับเอ็นร้อยหวายอักเสบจากใช้งานสะสม',0,{ten:3}]
+],
+ankle:[
+ ['a1','กดเจ็บที่ขอบหลังหรือปลายตุ่มข้อเท้าด้านนอก','กระดูกน่อง ช่วง 6 ซม. ล่างสุด (จุดตรวจกฎ Ottawa)',2,{fx:4}],
+ ['a2','กดเจ็บที่ขอบหลังหรือปลายตุ่มข้อเท้าด้านใน','กระดูกหน้าแข้ง ช่วง 6 ซม. ล่างสุด (จุดตรวจกฎ Ottawa)',2,{fx:4}],
+ ['a3','กดเจ็บที่โคนกระดูกฝ่าเท้าด้านนิ้วก้อย','จุดนูนกลางขอบเท้าด้านนอก (จุดตรวจกฎ Ottawa)',2,{fx:4}],
+ ['a4','กดเจ็บที่กระดูกนาวิคูลาร์ด้านในหลังเท้า','ส่วนนูนกลางหลังเท้าด้านใน (จุดตรวจกฎ Ottawa)',2,{fx:4}],
+ ['a5','กดเจ็บที่เอ็นด้านหน้าและใต้ตุ่มข้อเท้าด้านนอก','ตำแหน่งเอ็นที่ฉีกบ่อยสุดเมื่อข้อเท้าพลิกเข้าใน มักบวมช้ำ',1,{lig:3}],
+ ['a6','เจ็บเหนือข้อเท้าขึ้นไปเมื่อบิดปลายเท้าออกหรือบีบน่อง-หน้าแข้ง','อาจเป็นเอ็นยึดกระดูกหน้าแข้ง-น่องบาดเจ็บ (High ankle sprain)',2,{syn:4,fx:1}],
+ ['a7','เจ็บหลังหรือใต้ตุ่มด้านนอกเวลาพลิกเท้าออก หรือรู้สึกเอ็นลื่นเลื่อน','เอ็นกล้ามเนื้อน่องด้านนอก (Peroneal) อักเสบหรือบาดเจ็บ',1,{ten:3}],
+ ['a8','เจ็บใต้ส้นเท้าหลังกระแทกพื้นแรง','อาจมีกระดูกส้นเท้าร้าวหรือช้ำลึก',2,{fx:3}]
+]
+};
+
+var TAG={
+ fx:['กระดูกหัก / ร้าว','กระดูกหักหรือร้าว ยืนยันได้ด้วยการเอกซเรย์เท่านั้น ควรงดใช้งานส่วนนั้นจนกว่าจะตรวจ'],
+ lig:['เอ็นยึดข้อแพลง / ฉีก','เอ็นที่ยึดข้อต่อถูกยืดหรือฉีก พบบ่อยจากการบิดพลิก มีตั้งแต่ระดับเล็กน้อยจนขาดสมบูรณ์'],
+ ten:['เอ็นกล้ามเนื้ออักเสบ / ฉีก','เอ็นที่ยึดกล้ามเนื้อกับกระดูกอักเสบหรือฉีก มักปวดเมื่อออกแรงหรือยืดเอ็น'],
+ mus:['กล้ามเนื้อช้ำ / ฉีก','กล้ามเนื้อฟกช้ำหรือฉีก ปวดเมื่อหดหรือยืดกล้ามเนื้อ และมักมีรอยช้ำตามมาใน 1-2 วัน'],
+ nrv:['เส้นประสาท / หลอดเลือดถูกกระทบ','ชา อ่อนแรง เย็น หรือซีด อาจเกิดจากเส้นประสาทหรือหลอดเลือดถูกกดหรือบาดเจ็บ ต้องรีบตรวจ'],
+ str:['บาดเจ็บสะสมจากใช้งานซ้ำ','เยื่อหุ้มกระดูกอักเสบหรือกระดูกร้าวจากความล้า พบในนักวิ่งและผู้ซ้อมหนักต่อเนื่อง'],
+ cns:['สมองกระทบกระเทือน','อาการหลังศีรษะถูกกระแทก ต้องหยุดเล่นทันที และห้ามกลับไปเล่นในวันเดียวกัน'],
+ spn:['กระดูกสันหลัง / รากประสาท','กระดูกสันหลังหรือรากประสาทอาจได้รับผลกระทบ ควรหลีกเลี่ยงการขยับและให้แพทย์ตรวจ'],
+ vas:['ลิ่มเลือดในหลอดเลือดดำ (DVT)','บวมแดงร้อนปวดที่น่องข้างเดียวโดยไม่มีอุบัติเหตุชัดเจน ต้องตรวจในวันนั้น'],
+ syn:['เอ็นยึดกระดูกหน้าแข้ง-น่อง (High ankle sprain)','ข้อเท้าแพลงชนิดสูงเหนือข้อเท้า หายช้ากว่าปกติ และบางครั้งต้องเอกซเรย์หรือ MRI']
+};
+var TD={
+ ankle:{
+  lig:'ข้อเท้าแพลง: เอ็นด้านนอกข้อเท้ายืดหรือฉีก พบบ่อยที่สุดจากการพลิกเข้าด้านใน ส่วนใหญ่ดูแลเองและทำกายภาพได้',
+  fx:'กระดูกหักหรือร้าวที่ตุ่มข้อเท้า กระดูกกลางเท้า หรือโคนกระดูกฝ่าเท้าด้านนิ้วก้อย ต้องเอกซเรย์ยืนยัน และอย่าลงน้ำหนักจนกว่าจะตรวจ',
+  ten:'เอ็นรอบข้อเท้าอักเสบหรือบาดเจ็บ (เช่น เอ็นกล้ามเนื้อน่องด้านนอก) มักปวดเมื่อพลิกเท้าหรือออกแรง'},
+ knee:{
+  lig:'เอ็นหรือหมอนรองกระดูกเข่าบาดเจ็บ เช่น เอ็นไขว้หน้า เอ็นข้างเข่า หรือหมอนรองกระดูก',
+  fx:'กระดูกสะบ้า ปลายกระดูกน่อง หรือกระดูกรอบเข่าหักร้าว ต้องเอกซเรย์ยืนยัน'}
+};
+var LV=[
+ {k:'ok',ic:'check',t:'ดูแลตนเองเบื้องต้นได้',a:'อาการเข้าได้กับการบาดเจ็บเล็กน้อย ปฐมพยาบาลและติดตามอย่างต่อเนื่อง หากไม่ดีขึ้นใน 5-7 วัน หรืออาการแย่ลง ให้พบแพทย์'},
+ {k:'warn',ic:'info',t:'ควรให้แพทย์หรือนักกายภาพตรวจภายใน 2-3 วัน',a:'ปฐมพยาบาลทันทีและลดการใช้งาน หากอาการหนักขึ้นให้ไปตรวจเร็วขึ้น'},
+ {k:'org',ic:'warn',t:'ควรไปพบแพทย์ภายใน 24 ชั่วโมง',a:'มีสัญญาณที่ควรเอกซเรย์หรือตรวจเพิ่ม งดลงน้ำหนักหรือใช้งานส่วนที่บาดเจ็บระหว่างรอพบแพทย์'},
+ {k:'bad',ic:'shield',t:'ไปห้องฉุกเฉินหรือโทร 1669 ทันที',a:'มีสัญญาณอันตราย อย่ารอดูอาการ ไม่ขยับส่วนที่บาดเจ็บ และไม่ควรขับรถไปเอง'}
+];
+
+var TIPS={
+ head:['หยุดเล่นทันที และห้ามกลับลงสนามในวันเดียวกัน แม้อาการดูดีขึ้น','ให้ผู้อื่นอยู่เฝ้าสังเกตอย่างน้อย 24 ชั่วโมง (ซึม อาเจียน ปวดหัวมากขึ้น สับสน)','ประคบเย็นที่หนังศีรษะส่วนที่บวมได้ โดยไม่กดแรง','งดแอลกอฮอล์และยาแอสไพรินใน 24-48 ชั่วโมงแรก'],
+ neck:['นั่งหรือนอนนิ่งๆ ไม่ขยับคอ หากเจ็บกลางแนวกระดูกสันหลัง ชา หรือแขนอ่อนแรง ให้รอทีมกู้ชีพ','ห้ามดึง นวด หรือบิดคอเพื่อ “ดัดให้เข้าที่”','หากเป็นเพียงกล้ามเนื้อตึง ประคบเย็นในช่วงแรก แล้วเปลี่ยนเป็นประคบอุ่นหลัง 48-72 ชั่วโมง','ใช้หมอนที่ไม่สูงเกินไปเวลานอน'],
+ shoulder:['ใช้ผ้าสามเหลี่ยมหรือผ้าคล้องแขนประคองแขนให้แนบข้างลำตัว','ห้ามพยายามดันหัวไหล่กลับเข้าที่เอง','ประคบเย็นผ่านผ้า 15-20 นาที','หลีกเลี่ยงการยกแขนเหนือศีรษะและการถือของหนัก'],
+ elbow:['คล้องแขนให้ข้อศอกงอราว 90 องศาถ้าเจ็บมาก','พักการจับ ขว้าง หรือตีไม้จนกว่าจะไม่เจ็บ','ประคบเย็น 15-20 นาที','เหยียดศอกไม่สุดหลังล้มเอามือยัน ให้ไปเอกซเรย์'],
+ wrist:['ถอดแหวน นาฬิกา และสายรัดข้อมือก่อนจะบวม','ใช้ไม้ดามหรือกระดาษแข็งพันดามข้อมือไว้ในท่าที่สบายที่สุด','ยกมือสูงระดับหัวใจและประคบเย็น','กดเจ็บที่แอ่งโคนหัวแม่มือ แม้เอกซเรย์ครั้งแรกปกติ ควรให้แพทย์ตรวจซ้ำ'],
+ back:['นอนหงายงอเข่าวางหมอนรองใต้เข่า หรือนอนตะแคงงอเข่า','เปลี่ยนท่าเบาๆ และไม่นอนติดเตียงเกิน 1-2 วัน','ประคบเย็นช่วงแรก แล้วค่อยๆ เดินระยะสั้นๆ','ชาบริเวณก้นหรือขาหนีบ หรือปัสสาวะอุจจาระผิดปกติ ให้ไปห้องฉุกเฉินทันที'],
+ thigh:['พักขา ไม่ยืดกล้ามเนื้อแรงๆ','พันผ้ายืดจากด้านล่างขึ้นบน กระชับพอดี','ประคบเย็น 20 นาที (กล้ามเนื้อมัดใหญ่)','ต้นขาตึงแข็งมากและปวดเพิ่มขึ้นเรื่อยๆ ให้ไปห้องฉุกเฉิน'],
+ hamstring:['หยุดวิ่งหรือสปรินต์ทันที','นอนหงายยกขาสูงบนหมอน ไม่ยืดเหยียดแรงๆ','พันผ้ายืดกระชับพอดี','ช่วง 48 ชั่วโมงแรกหลีกเลี่ยงการยืดกล้ามเนื้อและนวดลึก'],
+ knee:['งดเล่นถ้ารู้สึกเข่าทรุดหรือบวมเร็ว','ใช้ไม้เท้าหรือไม้ค้ำช่วยถ้าเดินแล้วเจ็บหรือเข่าไม่มั่นคง','ยกขาสูงและประคบเย็นรอบเข่า','เข่าล็อค งอไม่ได้ หรือขยับไม่สุด ให้พบแพทย์'],
+ shin:['หยุดกิจกรรมกระแทกซ้ำ เช่น วิ่ง กระโดด','ประคบเย็นตามแนวหน้าแข้ง 15-20 นาที','ตรวจรองเท้าและพื้นผิวที่วิ่ง แล้วลดระยะทางเมื่อกลับไปเล่น','กดเจ็บแหลมจุดเดียวบนกระดูก หรือหน้าแข้งตึงแน่นชา ควรพบแพทย์'],
+ calf:['หยุดวิ่งทันทีและพักขา','ยกเท้าสูงและประคบเย็น','ใส่แผ่นรองส้น (heel lift) ในรองเท้าเพื่อลดการยืดน่อง','น่องบวมแดงร้อนข้างเดียวโดยไม่มีอุบัติเหตุชัดเจน ให้พบแพทย์ในวันนั้น'],
+ achilles:['หยุดวิ่ง กระโดด และเขย่งเท้า','ถ้ามีเสียงป๊อปเหมือนถูกเตะและเขย่งเท้าไม่ได้ ให้ลงน้ำหนักให้น้อยที่สุดและไปพบแพทย์ทันที (อาจขาด)','ใช้แผ่นรองส้นช่วยลดแรงตึงของเอ็น','ประคบเย็น 15 นาทีเมื่อปวดหลังใช้งาน'],
+ ankle:['ถ้ากดเจ็บที่จุดตามกฎ Ottawa หรือเดินลงน้ำหนักไม่ได้ ให้งดลงน้ำหนัก ใช้ไม้ค้ำ และไปเอกซเรย์','พันผ้ายืดเป็นเลข 8 รอบข้อเท้า (ไม่แน่นเกินไป) หรือใส่ที่พยุงข้อเท้า','นอนยกเท้าสูงกว่าระดับหัวใจในช่วงที่บวมมาก','ช่วงเดินระหว่างวัน ใช้รองเท้าผ้าใบหุ้มข้อที่รัดกุม']
+};
+var TIPS0=['หยุดเล่นกีฬาทันทีเพื่อประเมินอาการ อย่าฝืนเล่นต่อเพราะอะดรีนาลีนอาจทำให้ไม่รู้สึกเจ็บในตอนแรก','เลือกตำแหน่งที่บาดเจ็บจากแถบด้านบนหรือเมนูมุมขวา เพื่อชิงข้อมูลและดูขั้นตอนการปฐมพยาบาลเฉพาะจุด','ใช้ตัวจับเวลาประคบเย็นด้านซ้ายเพื่อประคบลดบวมครั้งละ 15-20 นาที'];
+
+var PH=[
+ {n:'ระยะที่ 1',tm:'0 - 72 ชั่วโมงแรก',t:'ระยะเฉียบพลัน (Protection & Control)',g:'เป้าหมาย: ควบคุมอักเสบ ลดบวม และปกป้องเนื้อเยื่อที่บาดเจ็บ',cls:'p1',
+  it:['ปฏิบัติตามหลัก R.I.C.E. (พัก ประคบเย็น พันกระชับ ยกสูง)','หลีกเลี่ยงกิจกรรมที่กระตุ้นให้เกิดความเจ็บปวด','ขยับข้อต่อข้างเคียงเบาๆ เพื่อรักษาการไหลเวียนเลือด'],cr:'เกณฑ์ผ่านระยะ: อาการบวมลดลง ปวดขณะพักน้อยลง'},
+ {n:'ระยะที่ 2',tm:'วันที่ 4 - 14',t:'ระยะฟื้นฟูการเคลื่อนไหว (Mobility & ROM)',g:'เป้าหมาย: ฟื้นฟูช่วงการเคลื่อนไหว (Range of Motion) ป้องกันพังผืดและกล้ามเนื้อลีบ',cls:'p2',
+  it:['เริ่มบริหารเพิ่มมุมการเคลื่อนไหว (Active ROM) ช้าๆ เท่าที่ไม่ปวด','เริ่มประคบอุ่นก่อนทำกายภาพบำบัด 10-15 นาที (หากไม่มีอาการบวมร้อนแล้ว)','ฝึกยืดเหยียดกล้ามเนื้อเบาๆ ค้างไว้ 15-20 วินาที'],cr:'เกณฑ์ผ่านระยะ: ขยับข้อต่อได้เกือบสุดช่วงโดยไม่เจ็บ'},
+ {n:'ระยะที่ 3',tm:'สัปดาห์ที่ 2 ขึ้นไป',t:'ระยะเสริมความแข็งแรง (Strengthening)',g:'เป้าหมาย: สร้างความแข็งแรงของกล้ามเนื้อ การทรงตัว และความคล่องตัวก่อนกลับไปเล่นกีฬา',cls:'p3',
+  it:['ฝึกความแข็งแรงด้วยน้ำหนักตัว (Bodyweight) หรือยางยืดแรงต้าน','ฝึกการทรงตัวและการรับรู้ตำแหน่งข้อต่อ (Balance & Proprioception)','ทดสอบการวิ่งเปลี่ยนทิศทางและทักษะเฉพาะกีฬาก่อนลงแข่งจริง'],cr:'เกณฑ์ผ่านระยะ: ความแข็งแรง ≥ 90% เทียบกับข้างปกติ'}
+];
+var REH={
+ ankle:{
+  p1:['ปฏิบัติตามหลัก R.I.C.E. และงดลงน้ำหนักถ้ายังเดินเจ็บ (ใช้ไม้ค้ำช่วย)','กระดกข้อเท้าขึ้น-ลงเบาๆ (Ankle pump) และขยับนิ้วเท้า เท่าที่ไม่เจ็บ','ใส่ผ้ายืดหรือที่พยุงข้อเท้าเวลาลุกเดิน'],
+  p2:['เขียนตัวอักษร A-Z ในอากาศด้วยปลายเท้า (Ankle alphabet) 2 รอบ','ยืดน่องด้วยผ้าขนหนูคล้องปลายเท้า ค้างไว้ 20 วินาที × 3 ครั้ง','เริ่มลงน้ำหนักเท่าที่ไม่เจ็บ ไล่จากเดินในบ้านไปเดินปกติ','ใช้ยางยืดแรงต้านเบาฝึกพลิกเท้าเข้า-ออก'],
+  p3:['ยืนขาเดียว 30 วินาที (ลืมตา → หลับตา → ยืนบนหมอนรอง)','ยืนเขย่งปลายเท้าข้างเดียว 3 ชุด × 12 ครั้ง','ใช้ยางยืดฝึกพลิกเท้าออกด้านนอก (Peroneal strengthening)','เริ่มวิ่งเหยาะเส้นตรง → วิ่งเลข 8 → เปลี่ยนทิศทางและกระโดด ตามลำดับ']},
+ knee:{
+  p2:['เลื่อนส้นเท้าไถพื้นเพื่องอเข่า (Heel slide) ช้าๆ','เกร็งกล้ามเนื้อต้นขาด้านหน้า (Quad set) ค้าง 5 วินาที × 10 ครั้ง','นอนหงายยกขาตรง (Straight leg raise) ถ้าไม่มีอาการเข่าทรุด'],
+  p3:['สควอตตื้นๆ แล้วค่อยลึกขึ้น โดยเข่าไม่ล้ำปลายเท้า','ก้าวขึ้น-ลงบันไดช้าๆ (Step-up)','ฝึกยืนขาเดียวและทรงตัว','เริ่มวิ่งเบา แล้วเปลี่ยนทิศทางตามคำแนะนำนักกายภาพ']},
+ achilles:{
+  p2:['ยืดน่องเบาๆ โดยไม่กระชาก','กระดกเท้าขึ้น-ลง (Ankle pump) แล้วหมุนข้อเท้า','เดินโดยใส่แผ่นรองส้นในรองเท้า เพื่อลดแรงดึงเอ็น'],
+  p3:['ยกส้นเท้าสองข้างช้าๆ แล้วเพิ่มเป็นข้างเดียว (Heel raise)','ฝึกแบบ Eccentric: ลดส้นเท้าลงช้าๆ 3 ชุด × 15 ครั้ง','เริ่มกระโดดเบาหรือวิ่งเมื่อไม่เจ็บและแรงน่อง ≥ 90%']},
+ hamstring:{
+  p2:['เดินเร็วเบาๆ เท่าที่ไม่เจ็บ','ยืดแฮมสตริงเบาๆ ไม่ถึงจุดเจ็บ ค้าง 20 วินาที','Glute bridge สองข้าง 2 ชุด × 10 ครั้ง'],
+  p3:['Nordic hamstring curl ระดับเบาถึงปานกลาง','Romanian deadlift ขาเดียวด้วยน้ำหนักเบา','เพิ่มความเร็ววิ่งแบบก้าวหน้า 50% → 75% → 100%']},
+ shoulder:{
+  p2:['ท่าลูกตุ้ม (Pendulum) แกว่งแขนเบาๆ','ไต่ผนังด้วยนิ้ว (Wall walk) ยกแขนช้าๆ','หมุนไหล่ออกด้านนอกด้วยไม้ (Cane external rotation)'],
+  p3:['ยางยืดหมุนไหล่เข้า-ออก (Rotator cuff)','ดึงยางยืดฝึกกล้ามเนื้อสะบัก (Row)','วิดพื้นกับผนัง แล้วเป็นวิดพื้นปกติ ก่อนกลับไปเล่นกีฬาเหนือศีรษะ']},
+ back:{
+  p2:['เดินสั้นๆ วันละหลายครั้ง','ท่า Cat-camel และเอียงเชิงกราน (Pelvic tilt)','นอนหงายดึงเข่าเข้าหาอก (Knee to chest)'],
+  p3:['Bird-dog และ Dead bug ฝึกแกนกลางลำตัว','Glute bridge และ Plank ตามลำดับ','ฝึกท่ายกของที่ถูกวิธี (Hip hinge) ก่อนกลับไปเล่นกีฬา']}
+};
+var RTS=[
+ ['ไม่มีอาการปวดและบวม','ไม่ปวดทั้งขณะพัก ระหว่างออกกำลังกาย และหลังตื่นนอนวันถัดไป'],
+ ['ช่วงการเคลื่อนไหวเต็ม 100%','งอ เหยียด หรือหมุนข้อต่อได้เทียบเท่าข้างที่ปกติ'],
+ ['ความแข็งแรงฟื้นคืน','กล้ามเนื้อข้างที่บาดเจ็บมีแรงอย่างน้อย 90% ของปกติ'],
+ ['ทดสอบทักษะกีฬาผ่าน','วิ่งเหยาะ วิ่งเปลี่ยนทิศทาง (Cutting) หรือกระโดดลงพื้นได้มั่นคง'],
+ ['ความมั่นใจทางจิตใจ','ไม่มีความกลัวหรือลังเลในการใช้งานอวัยวะส่วนนั้นขณะเล่น']
+];
+var SWELL=[['none','ไม่บวม'],['down','ลดลง/น้อย'],['same','คงที่/ปานกลาง'],['up','บวมเพิ่มขึ้น']];
+var SWL={none:'ไม่บวม',down:'บวมลดลง',same:'บวมคงที่',up:'บวมเพิ่มขึ้น'};
+var FLAGS=[['night','ปวดตุบๆ ตอนกลางคืน'],['lock','ข้อติดล็อก / ขัดในข้อ'],['numb','ชา / เสียวแปลบ / เย็น'],['hot','บวมแดงร้อน / มีไข้'],['give','รู้สึกข้อหลวม / ข้อทรุดเวลาลงน้ำหนัก']];
+var FLN={};FLAGS.forEach(function(f){FLN[f[0]]=f[1]});
+
+/* ---------- state ---------- */
+var STORE='sportcare-th-v1';
+var S={current:null,cases:{}};
+try{var raw=localStorage.getItem(STORE);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'&&o.cases){S.current=(o.current&&REG[o.current])?o.current:null;S.cases=o.cases}}}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+function key(){return S.current||'general'}
+function C(k){k=k||key();var c=S.cases[k];if(!c){c=S.cases[k]={}}
+  c.mech=c.mech||[];c.sym=c.sym||[];c.logs=c.logs||[];c.rehab=c.rehab||{};
+  c.rts=(c.rts&&c.rts.length===5)?c.rts:[false,false,false,false,false];return c}
+function cname(){return S.current?REG[S.current].n:'ทั่วไป (ยังไม่ระบุจุด)'}
+function hasData(id){var c=S.cases[id];return !!(c&&((c.mech&&c.mech.length)||(c.sym&&c.sym.length)||(c.logs&&c.logs.length)))}
+
+/* ---------- evaluation ---------- */
+function symList(rk){
+  var out=[];var ty=REG[rk].ty;var ids=CM[rk]||CMALL;
+  (SP[rk]||[]).forEach(function(a){out.push({id:a[0],t:a[1],d:a[2],lv:a[3],w:a[4],sp:1})});
+  ids.forEach(function(id){var a=id==='c3'?C3[ty]:COMMON[id];out.push({id:id,t:a[0],d:a[1],lv:a[2],w:a[3]})});
+  return out;
+}
+function evaluate(rk,c){
+  var sc={},lvl=0,trig=[];var sel={};c.sym.forEach(function(i){sel[i]=1});
+  var add=function(w){for(var k in w){sc[k]=(sc[k]||0)+w[k]}};
+  c.mech.forEach(function(id){MECH.forEach(function(m){if(m.id===id)add(mechW(rk,m))})});
+  symList(rk).forEach(function(s){if(sel[s.id]){add(s.w);if(s.lv>lvl)lvl=s.lv;if(s.lv>=1)trig.push(s)}});
+  if((sc.fx||0)>=6)lvl=Math.max(lvl,2);
+  if((sc.lig||0)>=5||(sc.ten||0)>=5||(sc.mus||0)>=5)lvl=Math.max(lvl,1);
+  if((sc.cns||0)>=4&&rk==='head')lvl=Math.max(lvl,2);
+  var ott=null;
+  if(rk==='ankle'||rk==='knee'){
+    var ids=rk==='ankle'?['a1','a2','a3','a4','c3']:['k1','k2','k3','k4','c3'];
+    var hit=ids.filter(function(i){return sel[i]});
+    ott={pos:hit.length>0,n:hit.length,name:rk==='ankle'?'Ottawa Ankle Rules':'Ottawa Knee Rule'};
+  }
+  var dx=Object.keys(sc).map(function(k){return {k:k,s:sc[k]}}).filter(function(x){return x.s>=1&&TAG[x.k]}).sort(function(a,b){return b.s-a.s}).slice(0,4);
+  return {lvl:lvl,sc:sc,dx:dx,trig:trig,ott:ott};
+}
+function band(s){return s>=6?['น่าสงสัยมาก',92]:s>=3?['น่าสงสัยปานกลาง',60]:['น่าสงสัยเล็กน้อย',28]}
+function tagDesc(rk,k){return (TD[rk]&&TD[rk][k])||TAG[k][1]}
+
+/* ---------- tab loader ---------- */
+var BALLS=[
+ '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#1f2937" stroke-width="2"/><polygon points="24,16 31.6,21.5 28.7,30.4 19.3,30.4 16.4,21.5" fill="#1f2937"/><path d="M24 16V3M31.6 21.5L43 17M28.7 30.4L35 41M19.3 30.4L13 41M16.4 21.5L5 17" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ea7a1c" stroke="#7c3a0a" stroke-width="2"/><path d="M2 24H46M24 2V46M10 8Q20 24 10 40M38 8Q28 24 38 40" fill="none" stroke="#7c3a0a" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#c8e62e" stroke="#7a8f0a" stroke-width="2"/><path d="M7 10Q20 24 7 38M41 10Q28 24 41 38" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#2563eb" stroke-width="2"/><path d="M6 12C16 14 22 20 24 26M40 12C32 16 28 20 24 26M24 26C24 34 28 40 36 44M24 26C20 34 14 40 8 41" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#9ca3af" stroke-width="2"/><path d="M12 6Q21 24 12 42M36 6Q27 24 36 42" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/><path d="M13 12L19 13M14 19L20 19M15 27L21 26M14 34L19 32M35 12L29 13M34 19L28 19M33 27L27 26M34 34L29 32" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="22" ry="14" fill="#9a5b13" stroke="#5b3408" stroke-width="2" transform="rotate(-25 24 24)"/><path d="M13 31L35 17M17 28L19 32M22 25L24 29M27 22L29 26M32 19L34 23" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+];
+var LD={el:$('#ld'),track:$('#ldTrack'),fill:$('#ldFill'),glow:$('#ldGlow'),ball:$('#ldBall'),spin:$('#ldSpin'),pct:$('#ldPct'),lab:$('#ldLab'),
+  raf:0,t0:0,tm:[],last:-1,cur:'assess',busy:false,target:'assess',ms:2800,wall:91,off:false,name:'',
+  still:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+function ldLock(on){var w=$('.wrap');if(w)w.inert=on}
+function ldClear(){if(LD.raf)cancelAnimationFrame(LD.raf);LD.raf=0;LD.tm.forEach(clearTimeout);LD.tm=[]}
+function ldHide(){
+  ldClear();LD.el.classList.add('out');
+  LD.tm.push(setTimeout(function(){LD.el.hidden=true;LD.el.classList.remove('out');LD.busy=false;ldLock(false)},230))}
+function ldTick(ts){
+  if(!LD.t0)LD.t0=ts;
+  var t=Math.min((ts-LD.t0)/LD.ms,1);
+  var p=Math.min(t<=.75?(t/.75)*82:82+(1-Math.pow(1-(t-.75)/.25,2))*18,100);
+  var pp=Math.min(p,LD.wall);
+  LD.fill.style.width=p+'%';
+  LD.pct.textContent=Math.round(p);
+  LD.ball.style.left=pp+'%';
+  LD.spin.style.transform='rotate('+(p*7).toFixed(1)+'deg)';
+  if(!LD.off){LD.glow.style.left=pp+'%';LD.glow.style.width=Math.min(Math.max((p-30)/70,0)*56,56)+'px'}
+  if(p>=LD.wall&&!LD.off){LD.off=true;LD.glow.style.width='0px';LD.ball.classList.add('go');LD.lab.textContent='พร้อมแล้ว! กำลังเข้าสู่ '+LD.name}
+  if(p<100){LD.raf=requestAnimationFrame(ldTick)}
+  else{LD.raf=0;LD.tm.push(setTimeout(ldDone,250))}}
+function ldDone(){showTab(LD.target,false,true);ldHide()}
+function ldRun(n){
+  ldClear();LD.busy=true;LD.target=n;
+  var i;do{i=Math.floor(Math.random()*BALLS.length)}while(i===LD.last&&BALLS.length>1);LD.last=i;
+  var b=$('#t-'+n+' span');LD.name=b?b.textContent.replace(/^\d+\.\s*/,''):'';
+  LD.spin.innerHTML=BALLS[i];LD.spin.style.transform='';
+  LD.ball.classList.remove('go');LD.ball.style.left='0%';LD.fill.style.width='0';LD.glow.style.width='0px';
+  LD.pct.textContent='0';LD.lab.textContent='กำลังเปิด '+LD.name;
+  LD.off=false;LD.t0=0;
+  LD.el.classList.remove('out');LD.el.hidden=false;ldLock(true);
+  LD.raf=requestAnimationFrame(ldTick)}
+
+
+/* ---------- navigation ---------- */
+var TABS=['assess','firstaid','track','rehab'];
+function showTab(n,fromHash,force){
+  if(TABS.indexOf(n)<0)n='assess';
+  if(!force&&!fromHash){
+    if(LD.busy)return;
+    if(n!==LD.cur&&!LD.still){ldRun(n);return}
+  }
+  LD.cur=n;
+  TABS.forEach(function(t){
+    var on=t===n;var b=$('#t-'+t);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;$('#p-'+t).hidden=!on});
+  lqSync(n);
+  if(n==='firstaid')renderFirstAid();
+  if(n==='track')renderTrack();
+  if(n==='rehab')renderRehab();
+  try{if(!fromHash&&location.hash!=='#'+n)location.hash=n}catch(e){}
+  if(!fromHash){var top=$('.casebar');if(top&&top.getBoundingClientRect().top<0||!fromHash){try{window.scrollTo({top:Math.max(0,$('.shell').offsetTop-10),behavior:'smooth'})}catch(e){}}}
+}
+$$('.tab').forEach(function(b){
+  b.addEventListener('click',function(e){if(e.detail===0)showTab(b.dataset.tab)});
+  b.addEventListener('keydown',function(e){
+    var i=TABS.indexOf(b.dataset.tab);
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var j=(i+(e.key==='ArrowRight'?1:3))%4;showTab(TABS[j]);$('#t-'+TABS[j]).focus()}
+  });
+});
+document.addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){showTab(g.dataset.go)}});
+window.addEventListener('hashchange',function(){var h=(location.hash||'').replace('#','');if(TABS.indexOf(h)>=0)showTab(h,true)});
+
+/* ---------- case + map ---------- */
+function buildSelects(){
+  var html='<option value="">-- ยังไม่ระบุจุด (แฟ้มทั่วไป) --</option>'+REGIONS.map(function(r){return '<option value="'+r.id+'">'+esc(r.n)+(hasData(r.id)?' (มีข้อมูล)':'')+'</option>'}).join('');
+  ['#caseSel','#caseSel2'].forEach(function(s){var el=$(s);el.innerHTML=html;el.value=S.current||''});
+}
+function buildMap(){
+  var m=$('#map');
+  var limb=function(d,w){return '<path class="limb edge" d="'+d+'" stroke-width="'+(w+3)+'"/><path class="limb fill" d="'+d+'" stroke-width="'+w+'"/>'};
+  var s='<circle cx="150" cy="52" r="30" class="torso"/>'+
+   '<rect x="141" y="80" width="18" height="18" rx="6" class="torso"/>'+
+   limb('M94 116 L66 196 L52 262',17)+limb('M206 116 L234 196 L248 262',17)+
+   '<path class="torso" d="M96 106 Q96 97 110 96 L190 96 Q204 97 204 106 L198 224 Q150 232 102 224 Z"/>'+
+   limb('M128 236 L122 340',32)+limb('M172 236 L178 340',32)+
+   limb('M122 340 L119 468',24)+limb('M178 340 L181 468',24)+
+   '<ellipse cx="108" cy="492" rx="22" ry="9" class="torso"/><ellipse cx="192" cy="492" rx="22" ry="9" class="torso"/>'+
+   '<text x="120" y="516" text-anchor="middle">ด้านหน้า</text><text x="180" y="516" text-anchor="middle">ด้านหลัง</text>';
+  REGIONS.forEach(function(r){var p=DOTS[r.id];
+    s+='<g class="dot" data-r="'+r.id+'" role="button" tabindex="0" aria-label="'+esc(r.n)+'">'+
+    '<circle class="hit" cx="'+p[0]+'" cy="'+p[1]+'" r="17"/><circle class="halo" cx="'+p[0]+'" cy="'+p[1]+'" r="13"/>'+
+    '<circle class="core" cx="'+p[0]+'" cy="'+p[1]+'" r="8.5"/><circle class="ring" cx="'+p[0]+'" cy="'+p[1]+'" r="14"/></g>'});
+  m.innerHTML=s;
+  m.addEventListener('click',function(e){var g=e.target.closest('.dot');if(g)setCurrent(g.dataset.r===S.current?null:g.dataset.r)});
+  m.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var g=e.target.closest('.dot');if(g){e.preventDefault();setCurrent(g.dataset.r===S.current?null:g.dataset.r)}}});
+  $('#regList').innerHTML=REGIONS.map(function(r){return '<button type="button" class="reg" data-r="'+r.id+'" aria-pressed="false"><span>'+esc(r.n)+'</span><i class="d"></i></button>'}).join('');
+  $('#regList').addEventListener('click',function(e){var b=e.target.closest('.reg');if(b)setCurrent(b.dataset.r===S.current?null:b.dataset.r)});
+}
+function paintCase(){
+  $$('.dot').forEach(function(g){g.classList.toggle('sel',g.dataset.r===S.current)});
+  $$('.reg').forEach(function(b){var on=b.dataset.r===S.current;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('has',hasData(b.dataset.r))});
+  $('#selLabel').innerHTML=S.current?'จุดที่เลือก: <b>'+esc(REG[S.current].n)+'</b>':'แตะจุดบนร่างกายเพื่อเลือกตำแหน่งที่บาดเจ็บ';
+  buildSelects();
+}
+function setCurrent(id){
+  var prev=S.current;
+  if(!prev&&id){ /* carry over picks made before choosing a region */
+    var g=S.cases.general,t=C(id);
+    if(g&&(g.mech.length||g.sym.length)&&!t.mech.length&&!t.sym.length){
+      var valid={};symList(id).forEach(function(s){valid[s.id]=1});
+      t.mech=g.mech.slice();t.sym=g.sym.filter(function(i){return valid[i]});g.mech=[];g.sym=[]}
+  }
+  S.current=id||null;save();renderAll();
+}
+$('#caseSel').addEventListener('change',function(e){setCurrent(e.target.value||null)});
+$('#caseSel2').addEventListener('change',function(e){setCurrent(e.target.value||null)});
+
+/* ---------- assessment ---------- */
+function optHTML(name,id,t,d,on,red){return '<label class="opt'+(on?' on':'')+(red?' red':'')+'"><input type="checkbox" name="'+name+'" value="'+id+'"'+(on?' checked':'')+'><span><b>'+esc(t)+'</b><small>'+esc(d)+'</small></span></label>'}
+function buildLists(){
+  var c=C();
+  $('#mechList').innerHTML=MECH.map(function(m){return optHTML('mech',m.id,m.t,m.d,c.mech.indexOf(m.id)>=0)}).join('');
+  var rk=S.current,html='';
+  if(!rk){
+    html='<p class="sub" style="margin-bottom:10px">เลือกตำแหน่งที่บาดเจ็บก่อน ระบบจะแสดงจุดกดตรวจและอาการเฉพาะของตำแหน่งนั้น (ตัวอย่างอาการทั่วไปแสดงด้านล่าง)</p><div class="opts">'+
+      CMALL.map(function(id){var a=id==='c3'?C3.lower:COMMON[id];return optHTML('sym',id,a[0],a[1],c.sym.indexOf(id)>=0,a[2]===3)}).join('')+'</div>';
+  }else{
+    var L=symList(rk),sp=L.filter(function(s){return s.sp}),cm=L.filter(function(s){return !s.sp});
+    var mk=function(arr){return '<div class="opts">'+arr.map(function(s){return optHTML('sym',s.id,s.t,s.d,c.sym.indexOf(s.id)>=0,s.lv===3)}).join('')+'</div>'};
+    if(sp.length){html+='<p class="subh" style="margin-top:0">'+(rk==='ankle'?'จุดกดตรวจและอาการเฉพาะข้อเท้า / ฝ่าเท้า':rk==='knee'?'จุดกดตรวจและอาการเฉพาะหัวเข่า':'อาการเฉพาะ: '+esc(REG[rk].n))+'</p>'+mk(sp)}
+    if(rk==='ankle'){html+='<details class="how"><summary>วิธีกดตรวจ 4 จุดของ Ottawa Ankle Rules</summary><ol><li>นั่งเหยียดขา แล้วคลำตามแนวกระดูกด้วยปลายนิ้วอย่างเบามือ ไม่ต้องกดแรง</li><li>ตุ่มข้อเท้าด้านนอกและด้านใน: คลำขอบด้านหลังและปลายตุ่ม แล้วไล่ขึ้นไปราว 6 ซม. (ประมาณ 3 นิ้วมือ)</li><li>โคนกระดูกฝ่าเท้าด้านนิ้วก้อย: จุดนูนกลางขอบเท้าด้านนอก</li><li>กระดูกนาวิคูลาร์: ส่วนนูนกลางหลังเท้าด้านใน</li><li>ลองลงน้ำหนักเดิน 4 ก้าว ถ้าทำไม่ได้ให้ติ๊กข้อ “เดินลงน้ำหนักไม่ได้” ในกลุ่มอาการทั่วไป</li></ol></details>'}
+    if(cm.length){html+='<p class="subh">อาการทั่วไป</p>'+mk(cm)}
+  }
+  $('#symWrap').innerHTML=html;
+}
+function placeholder(){
+  var rk=S.current,c=C();
+  var st=function(ok,t){return '<span class="chip'+(ok?' y':'')+'">'+(ok?ic('check'):'')+t+'</span>'};
+  return '<div class="res plain"><div class="res-h"><div class="res-ic">'+ic('clip')+'</div><div><span class="pill">รอระบุข้อมูล</span>'+
+    '<h3>กรุณาเลือกจุดที่บาดเจ็บ กลไก และอาการที่พบ</h3>'+
+    '<p class="t sub">ระบบจะประมวลผลการวินิจฉัยเบื้องต้น (Preliminary Differential Diagnosis) และส่งข้อมูลต่อไปยังหน้าปฐมพยาบาล ติดตามอาการ และฟื้นฟูร่างกายโดยอัตโนมัติ</p>'+
+    '<div class="chips">'+st(!!rk,'จุดที่บาดเจ็บ')+st(c.mech.length>0,'กลไกการบาดเจ็บ')+st(c.sym.length>0,'อาการที่พบ')+'</div></div></div></div>';
+}
+function renderResult(){
+  var box=$('#result'),rk=S.current,c=C();
+  if(!rk||(!c.mech.length&&!c.sym.length)){c.res=null;box.innerHTML=placeholder();save();return}
+  var ev=evaluate(rk,c),L=LV[ev.lvl];
+  c.res={lvl:ev.lvl,top:ev.dx.length?ev.dx[0].k:null,ott:ev.ott?ev.ott.pos:null};save();
+  var h='<div class="res lv-'+L.k+'"><div class="res-h"><div class="res-ic">'+ic(L.ic)+'</div><div>'+
+    '<span class="pill '+(L.k==='ok'?'ok':L.k==='warn'?'warn':'bad')+'">ผลการประเมินเบื้องต้น: '+esc(REG[rk].n)+'</span>'+
+    '<h3>'+L.t+'</h3><p class="t">'+L.a+'</p>';
+  if(!c.sym.length)h+='<p class="note-s">ยังไม่ได้เลือกอาการ ผลนี้อิงจากกลไกการบาดเจ็บอย่างเดียว เลือกอาการเพิ่มเพื่อให้แม่นยำขึ้น</p>';
+  h+='</div></div>';
+  if(ev.ott){
+    var o=ev.ott;
+    h+='<div class="box ott"><div class="ott-r">'+ic(o.pos?'warn':'check')+'<div><h4>ผลตาม '+o.name+': '+(o.pos?'เข้าเกณฑ์ ควรเอกซเรย์':'ยังไม่เข้าเกณฑ์')+'</h4>'+
+     '<p class="t" style="font-size:13.5px">'+(o.pos?'พบ '+o.n+' ข้อที่เข้าเกณฑ์ จึงควรตรวจเอกซเรย์เพื่อแยกกระดูกหักก่อนกลับไปลงน้ำหนักหรือเล่นกีฬา':'ไม่พบจุดกดเจ็บตามเกณฑ์ และยังลงน้ำหนักได้ โอกาสที่จะมีกระดูกหักที่ต้องรักษาจึงต่ำ แต่ยังไม่ใช่การรับรองว่าไม่หัก')+'</p>'+
+     '<small>'+(o.pos?'':'คำตอบอิงจากสิ่งที่คุณติ๊กเท่านั้น กรุณากดตรวจให้ครบทุกจุดก่อนสรุป ')+'กฎนี้ใช้ไม่ได้ในผู้ที่มึนเมา มีอาการชาที่เท้าหรือขา มีการบาดเจ็บหลายตำแหน่ง หรือเป็นเด็กเล็ก และไม่ใช้แทนการตรวจของแพทย์</small></div></div></div>';
+  }
+  if(ev.dx.length){
+    h+='<div class="box"><h4>การวินิจฉัยแยกโรคเบื้องต้น</h4>';
+    ev.dx.forEach(function(d){var b=band(d.s);
+      h+='<div class="dx"><b>'+TAG[d.k][0]+'</b><em>'+b[0]+'</em><div class="bar" role="img" aria-label="'+b[0]+'"><i style="width:'+b[1]+'%"></i></div><p>'+tagDesc(rk,d.k)+'</p></div>'});
+    h+='<p class="note-s">ระดับ “น่าสงสัย” คือการเรียงลำดับจากอาการที่คุณเลือก ไม่ใช่ความน่าจะเป็นทางสถิติ และไม่ใช่การวินิจฉัย</p></div>';
+  }
+  if(ev.trig.length){
+    h+='<div class="box"><h4>สัญญาณที่ทำให้ระบบแนะนำระดับนี้</h4><ul class="why">'+ev.trig.slice(0,5).map(function(s){return '<li>'+esc(s.t)+'</li>'}).join('')+'</ul></div>';
+  }
+  h+='<div class="go"><button class="btn" type="button" data-go="firstaid">ดูวิธีปฐมพยาบาล '+ic('arrow')+'</button><button class="btn line" type="button" data-go="track">เริ่มบันทึกติดตามอาการ</button></div></div>';
+  box.innerHTML=h;
+}
+function onPick(e){
+  var inp=e.target;if(!inp||inp.type!=='checkbox')return;
+  var c=C(),list=inp.name==='mech'?c.mech:c.sym,i=list.indexOf(inp.value);
+  if(inp.checked&&i<0)list.push(inp.value);if(!inp.checked&&i>=0)list.splice(i,1);
+  inp.closest('.opt').classList.toggle('on',inp.checked);
+  save();renderResult();paintCase();
+}
+$('#mechList').addEventListener('change',onPick);
+$('#symWrap').addEventListener('change',onPick);
+$('#result').addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g)showTab(g.dataset.go)});
+$('#resetAssess').addEventListener('click',function(){var c=C();c.mech=[];c.sym=[];c.res=null;save();buildLists();renderResult();paintCase()});
+
+/* ---------- first aid + timer ---------- */
+function renderFirstAid(){
+  var rk=S.current,c=C();
+  $('#faTitle').textContent=rk?'ปฐมพยาบาลเฉพาะจุด: '+REG[rk].n:'การปฐมพยาบาลเบื้องต้นทั่วไป';
+  $('#faGuideT').textContent=rk?'ทำตามลำดับนี้สำหรับ'+REG[rk].n+':':'คำแนะนำทั่วไปเมื่อเกิดการบาดเจ็บจากการเล่นกีฬา:';
+  $('#faTips').innerHTML=(rk?TIPS[rk]:TIPS0).map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
+  var r=c.res;
+  $('#faAlert').innerHTML=(r&&r.lvl===3)?'<div class="alert" role="alert">'+ic('shield')+'<div><b>ผลประเมินพบสัญญาณอันตราย</b><span>ไม่ควรรอดูอาการ โทร 1669 หรือไปห้องฉุกเฉินทันที และไม่ขยับส่วนที่บาดเจ็บ ตัวจับเวลาประคบเย็นด้านล่างใช้ได้ระหว่างรอการช่วยเหลือเท่านั้น</span></div></div>':'';
+  $('#faStatus').innerHTML=r?'<div class="chips" style="margin-top:12px"><span class="chip y">'+ic('check')+'ผลประเมินจากหน้าแรก: '+LV[r.lvl].t+'</span></div>':(rk?'<p class="note-s" style="margin-top:10px">ยังไม่ได้ประเมินอาการของจุดนี้ ไปที่แท็บ 1 เพื่อให้ระบบแนะนำระดับความเร่งด่วน</p>':'');
+}
+var T={dur:900000,rem:900000,run:false,end:0,iv:null,ctx:null,wl:null};
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tDraw(){$('#tDigits').textContent=fmt(T.rem);$('#tBar').style.width=(T.dur?T.rem/T.dur*100:0)+'%'}
+function tLabel(){var b=$('#tStart');b.innerHTML=(T.run?ic('pause'):ic('play'))+'<span>'+(T.run?'หยุดชั่วคราว':(T.rem<T.dur&&T.rem>0?'จับเวลาต่อ':'เริ่มจับเวลา'))+'</span>'}
+function beep(){try{if(!T.ctx)return;var t=T.ctx.currentTime;[0,.35,.7].forEach(function(o){var os=T.ctx.createOscillator(),g=T.ctx.createGain();os.frequency.value=880;os.connect(g);g.connect(T.ctx.destination);g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.25,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.25);os.start(t+o);os.stop(t+o+.3)})}catch(e){}}
+function wlOn(){try{if(navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){T.wl=l}).catch(function(){})}}catch(e){}}
+function wlOff(){try{if(T.wl){T.wl.release();T.wl=null}}catch(e){}}
+function tTick(){T.rem=Math.max(0,T.end-Date.now());tDraw();if(T.rem<=0){clearInterval(T.iv);T.run=false;wlOff();beep();$('#tStatus').textContent='ครบเวลาแล้ว: เอาน้ำแข็งออก และพักผิวอย่างน้อย 45-60 นาทีก่อนประคบซ้ำ';tLabel()}}
+function tStart(){
+  if(T.run){clearInterval(T.iv);T.rem=Math.max(0,T.end-Date.now());T.run=false;wlOff();$('#tStatus').textContent='หยุดชั่วคราว';tLabel();tDraw();return}
+  if(T.rem<=0)T.rem=T.dur;
+  try{if(!T.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)T.ctx=new AC()}if(T.ctx&&T.ctx.resume)T.ctx.resume()}catch(e){}
+  T.end=Date.now()+T.rem;T.run=true;T.iv=setInterval(tTick,250);wlOn();
+  $('#tStatus').textContent='กำลังประคบเย็น: มีผ้ารองระหว่างน้ำแข็งกับผิวหนังเสมอ';tLabel();
+}
+function tReset(){clearInterval(T.iv);T.run=false;T.rem=T.dur;wlOff();$('#tStatus').textContent='พร้อมเริ่มจับเวลาประคบเย็น';tLabel();tDraw()}
+$('#tStart').addEventListener('click',tStart);
+$('#tReset').addEventListener('click',tReset);
+$$('.dur').forEach(function(b){b.addEventListener('click',function(){T.dur=Number(b.dataset.min)*60000;$$('.dur').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});tReset()})});
+
+/* ---------- login (tracking tab only) ---------- */
+var AUTH='sportcare-th-auth',A={users:{},mode:'login'},sess=null;
+try{var ra=localStorage.getItem(AUTH);if(ra){var ao=JSON.parse(ra);if(ao&&ao.users&&typeof ao.users==='object')A.users=ao.users}}catch(e){}
+try{sess=sessionStorage.getItem(AUTH+'-s')||localStorage.getItem(AUTH+'-s')}catch(e){sess=null}
+if(sess&&!A.users[sess])sess=null;
+A.mode=Object.keys(A.users).length?'login':'register';
+function saveAuth(){try{localStorage.setItem(AUTH,JSON.stringify({users:A.users}))}catch(e){}}
+function setSess(k,remember){
+  sess=k;
+  try{sessionStorage.removeItem(AUTH+'-s');localStorage.removeItem(AUTH+'-s');
+    if(k)(remember?localStorage:sessionStorage).setItem(AUTH+'-s',k)}catch(e){}}
+function b64(buf){var s='';new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function derive(pw,salt){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){
+    return crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:120000,hash:'SHA-256'},k,256)}).then(b64)}
+function dispName(u){var n=((u.first||'')+' '+(u.last||'')).trim();return n||u.name}
+function byEmail(em){em=em.toLowerCase();var ks=Object.keys(A.users);for(var i=0;i<ks.length;i++){var u=A.users[ks[i]];if(u.email&&u.email.toLowerCase()===em)return ks[i]}return null}
+function findUser(id){var k='u:'+id.toLowerCase();return A.users[k]?k:byEmail(id)}
+
+var EYE='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEOFF='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+var SPORT='<svg class="au-bg" aria-hidden="true" focusable="false"><defs><pattern id="sportPat" width="320" height="320" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+
+ '<g transform="translate(60 60) rotate(-12)"><circle r="26"/><polygon points="0,-9 8.6,-2.8 5.3,7.3 -5.3,7.3 -8.6,-2.8"/><path d="M0 -9V-26M8.6 -2.8L24.7 -8M5.3 7.3L15.3 21M-5.3 7.3L-15.3 21M-8.6 -2.8L-24.7 -8"/></g>'+
+ '<g transform="translate(200 50) rotate(28)"><ellipse cy="-14" rx="16" ry="21"/><path d="M-16 -14H16M0 -35V7M-10 -28L10 0M10 -28L-10 0"/><rect x="-3.5" y="8" width="7" height="28" rx="3"/></g>'+
+ '<g transform="translate(270 150) rotate(-35)"><rect x="-30" y="-14" width="8" height="28" rx="3"/><rect x="-22" y="-9" width="6" height="18" rx="2"/><path d="M-16 0H16"/><rect x="16" y="-9" width="6" height="18" rx="2"/><rect x="22" y="-14" width="8" height="28" rx="3"/></g>'+
+ '<g transform="translate(150 130) rotate(20)"><circle cy="20" r="8"/><path d="M-7 15L-20 -22M7 15L20 -22M0 12V-26M-4 13L-10 -24M4 13L10 -24M-20 -22Q0 -32 20 -22"/></g>'+
+ '<g transform="translate(50 200) rotate(10)"><circle r="26"/><path d="M-26 0H26M0 -26V26M-18 -18Q-8 0 -18 18M18 -18Q8 0 18 18"/></g>'+
+ '<g transform="translate(150 262) rotate(-8)"><path d="M-14 24L0 -24L14 24ZM-22 24H22M-8 6H8M-4 -10H4"/></g>'+
+ '<g transform="translate(250 265) rotate(12)"><circle cy="8" r="18"/><path d="M-10 -6Q-10 -26 0 -26Q10 -26 10 -6"/></g>'+
+ '</g></pattern></defs><rect width="100%" height="100%" fill="url(#sportPat)"/></svg>';
+
+function drawAuth(){
+  var card=$('#authCard'),reg=A.mode==='register';
+  if(card.dataset.mode===A.mode)return;
+  card.dataset.mode=A.mode;
+  var fld=function(id,label,type,ac,ph){return '<div class="au-f"><label class="au-l" for="'+id+'">'+label+'</label><input class="au-in" id="'+id+'" type="'+(type||'text')+'" autocomplete="'+ac+'"'+(ph?' placeholder="'+ph+'"':'')+' spellcheck="false" autocapitalize="none"></div>'};
+  var pw='<div class="au-f"><div class="au-row"><label class="au-l" for="aPass">รหัสผ่าน</label>'+(reg?'':'<button class="au-link" type="button" data-reset>ลืมรหัสผ่าน?</button>')+'</div>'+
+    '<div class="au-pw"><input class="au-in" id="aPass" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="'+(reg?'อย่างน้อย 6 ตัวอักษร':'กรอกรหัสผ่านของคุณ')+'" style="padding-right:48px">'+
+    '<button class="au-eye" type="button" data-eye aria-label="แสดงรหัสผ่าน" aria-pressed="false" aria-controls="aPass">'+EYE+'</button></div></div>';
+  var body=reg?
+    '<div class="au-f"><label class="au-l" for="aRole">บทบาทของคุณ</label><select class="au-in au-sel" id="aRole"><option value="athlete">นักกีฬา / ผู้เล่น</option><option value="coach">โค้ช / ผู้ฝึกสอน</option><option value="pt">นักกายภาพบำบัด</option><option value="other">ผู้ใช้ทั่วไป</option></select></div>'+
+    '<div class="au-grid2">'+fld('aFirst','ชื่อ','text','given-name')+fld('aLast','นามสกุล','text','family-name')+'</div>'+
+    fld('aUser','ชื่อผู้ใช้','text','username')+fld('aEmail','อีเมล','email','email','name@example.com')+pw+
+    '<label class="au-ck"><input type="checkbox" id="aTerms"><span>ฉันเข้าใจว่าเว็บนี้ใช้คัดกรองเบื้องต้น ไม่ใช่การวินิจฉัยทางการแพทย์</span></label>'
+  :
+    fld('aId','ชื่อผู้ใช้หรืออีเมล','text','username','กรอกชื่อผู้ใช้หรืออีเมล')+pw+
+    '<label class="au-ck"><input type="checkbox" id="aRem" checked><span>จดจำฉันในเครื่องนี้</span></label>';
+  card.innerHTML=SPORT+'<div class="au-card">'+
+    '<div class="au-head"><div class="au-logo">'+ic('pulse')+'</div>'+
+    '<h2>'+(reg?'สร้างบัญชี':'เข้าสู่ระบบ SportCare TH')+'</h2>'+
+    '<p>'+(reg?'ยินดีต้อนรับ! สร้างบัญชีเพื่อเริ่มติดตามอาการบาดเจ็บของคุณ':'ยินดีต้อนรับกลับมา! กรอกข้อมูลเพื่อดูบันทึกติดตามอาการ')+'</p></div>'+
+    '<form id="authForm" class="au-body" novalidate>'+body+
+    '<p class="authmsg" id="authMsg" role="alert"></p>'+
+    '<button class="au-btn" id="authGo" type="submit">'+(reg?'สร้างบัญชีฟรี':'เข้าสู่ระบบ')+'</button>'+
+    '<p class="au-note">ล็อกอินนี้ทำงานในเครื่องนี้เท่านั้น รหัสผ่านถูกเข้ารหัสและเก็บในเบราว์เซอร์ ไม่มีการส่งขึ้นเซิร์ฟเวอร์</p></form>'+
+    '<div class="au-foot">'+(reg?'มีบัญชีอยู่แล้ว? ':'ยังไม่มีบัญชี? ')+'<button class="au-link" type="button" data-auth-switch>'+(reg?'เข้าสู่ระบบ':'สมัครสมาชิก')+'</button></div></div>';
+}
+function gate(){
+  var card=$('#authCard'),body=$('#trkBody');
+  if(sess&&A.users[sess]){card.hidden=true;body.hidden=false;$('#userName').textContent=dispName(A.users[sess]);return true}
+  body.hidden=true;card.hidden=false;drawAuth();return false}
+$('#authCard').addEventListener('click',function(e){
+  if(e.target.closest('[data-auth-switch]')){A.mode=A.mode==='login'?'register':'login';drawAuth();return}
+  var eye=e.target.closest('[data-eye]');
+  if(eye){var inp=$('#aPass'),show=inp.type==='password';inp.type=show?'text':'password';
+    eye.innerHTML=show?EYEOFF:EYE;eye.setAttribute('aria-pressed',show?'true':'false');eye.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');return}
+  if(e.target.closest('[data-reset]')){var m=$('#authMsg');m.style.color='var(--au-muted)';m.textContent='ข้อมูลทั้งหมดเก็บในเครื่องนี้ จึงรีเซ็ตรหัสผ่านให้ไม่ได้ หากลืมรหัส ให้สร้างบัญชีใหม่ด้วยชื่อผู้ใช้อื่น'}
+});
+$('#authCard').addEventListener('submit',function(e){
+  e.preventDefault();
+  var card=$('#authCard'),msg=$('#authMsg'),btn=$('#authGo'),pw=$('#aPass').value,reg=A.mode==='register';
+  var fail=function(t){msg.style.color='';msg.textContent=t;btn.disabled=false};
+  msg.style.color='';msg.textContent='';
+  if(!(window.crypto&&crypto.subtle)){fail('เบราว์เซอร์นี้ไม่รองรับการเข้ารหัสรหัสผ่าน');return}
+  var done=function(){card.dataset.mode='';renderTrack()};
+  if(reg){
+    var first=$('#aFirst').value.trim(),last=$('#aLast').value.trim(),name=$('#aUser').value.trim(),email=$('#aEmail').value.trim(),role=$('#aRole').value;
+    if(!first){fail('กรุณากรอกชื่อ');return}
+    if(!name){fail('กรุณากรอกชื่อผู้ใช้');return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){fail('รูปแบบอีเมลไม่ถูกต้อง');return}
+    if(pw.length<6){fail('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร');return}
+    if(!$('#aTerms').checked){fail('กรุณาติ๊กยอมรับข้อความด้านบนก่อนสร้างบัญชี');return}
+    var key='u:'+name.toLowerCase();
+    if(A.users[key]){fail('ชื่อผู้ใช้นี้มีอยู่แล้ว');return}
+    if(byEmail(email)){fail('อีเมลนี้ถูกใช้สมัครแล้ว');return}
+    btn.disabled=true;
+    var salt=crypto.getRandomValues(new Uint8Array(16));
+    derive(pw,salt).then(function(h){A.users[key]={name:name,first:first,last:last,email:email,role:role,salt:b64(salt),hash:h};saveAuth();setSess(key,true);done()})
+      .catch(function(){fail('สร้างบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง')});
+  }else{
+    var id=$('#aId').value.trim(),rem=$('#aRem').checked;
+    if(!id||!pw){fail('กรุณากรอกชื่อผู้ใช้หรืออีเมล และรหัสผ่าน');return}
+    var k=findUser(id),u=k&&A.users[k];
+    if(!u){fail('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');return}
+    btn.disabled=true;
+    derive(pw,unb64(u.salt)).then(function(h){if(h===u.hash){setSess(k,rem);done()}else fail('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง')})
+      .catch(function(){fail('เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง')});
+  }
+});
+$('#logoutBtn').addEventListener('click',function(){
+  setSess(null);A.mode=Object.keys(A.users).length?'login':'register';$('#authCard').dataset.mode='';renderTrack()});
+
+/* ---------- tracking ---------- */
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dd(a,b){var p=a.split('-').map(Number),q=b.split('-').map(Number);return Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/864e5)}
+function dshow(s){try{var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}catch(e){return s}}
+var form={swell:'down',flags:{}},dateTouched=false;
+function buildForm(){
+  $('#fSwell').innerHTML=SWELL.map(function(s){return '<label class="'+(form.swell===s[0]?'on':'')+'"><input type="radio" name="swell" value="'+s[0]+'"'+(form.swell===s[0]?' checked':'')+'>'+s[1]+'</label>'}).join('');
+  $('#fFlags').innerHTML=FLAGS.map(function(f){return '<label class="opt'+(form.flags[f[0]]?' on':'')+'"><input type="checkbox" name="flag" value="'+f[0]+'"'+(form.flags[f[0]]?' checked':'')+'><span><b>'+f[1]+'</b></span></label>'}).join('');
+}
+$('#fSwell').addEventListener('change',function(e){form.swell=e.target.value;$$('#fSwell label').forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)})});
+$('#fFlags').addEventListener('change',function(e){form.flags[e.target.value]=e.target.checked;e.target.closest('.opt').classList.toggle('on',e.target.checked)});
+function paintRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%')}
+function syncSliders(){
+  $('#vRest').textContent=$('#fRest').value+' / 10';$('#vMove').textContent=$('#fMove').value+' / 10';$('#vRom').textContent=$('#fRom').value+'%';
+  ['#fRest','#fMove','#fRom'].forEach(function(s){paintRange($(s))})}
+['#fRest','#fMove','#fRom'].forEach(function(s){$(s).addEventListener('input',syncSliders)});
+function nextDay(){var c=C();if(!c.logs.length)return 1;var f=c.logs[0];return Math.max(1,f.day+dd(f.date,$('#fDate').value||ymd(new Date())))}
+$('#fDate').addEventListener('change',function(){dateTouched=true;$('#fDay').value=nextDay()});
+
+function analyze(logs){
+  if(!logs.length)return null;
+  var L=logs[logs.length-1],F=logs[0],f=L.flags||[],red=[],amb=[];
+  if(f.indexOf('hot')>=0)red.push('บวมแดงร้อนหรือมีไข้ อาจมีการติดเชื้อหรือลิ่มเลือด');
+  if(f.indexOf('numb')>=0)red.push('ชา เสียวแปลบ หรือปลายเท้า/มือเย็น อาจมีการกดทับเส้นประสาทหรือเลือดไปเลี้ยงไม่พอ');
+  if(L.swell==='up'&&L.day>=3)red.push('อาการบวมเพิ่มขึ้นหลังผ่านวันที่ 3');
+  if(L.rest>=8)red.push('ปวดรุนแรงแม้ขณะพัก');
+  if(f.indexOf('lock')>=0)amb.push('ข้อติดล็อกหรือขัดในข้อ');
+  if(f.indexOf('night')>=0)amb.push('ปวดตุบๆ ตอนกลางคืน');
+  if(f.indexOf('give')>=0)amb.push('รู้สึกข้อหลวมหรือทรุดเวลาลงน้ำหนัก');
+  if(L.day>=7&&(L.move>=6||L.rom<50))amb.push('ผ่านไปราว 1 สัปดาห์แล้วยังปวดขณะขยับมาก หรือขยับข้อได้ไม่ถึงครึ่ง');
+  if(logs.length>=3&&L.day-F.day>=3&&L.move>=F.move&&L.rom<=F.rom)amb.push('บันทึกมาหลายวันแล้วอาการยังไม่ดีขึ้น');
+  if(red.length)return {k:'bad',t:'พบภาวะแทรกซ้อน',b:'ควรไปพบแพทย์ภายในวันนี้ และอย่าฝืนใช้งานส่วนที่บาดเจ็บ',r:red.concat(amb)};
+  if(amb.length)return {k:'warn',t:'ฟื้นตัวช้ากว่าที่คาด',b:'ควรให้แพทย์หรือนักกายภาพบำบัดตรวจเพื่อปรับแผนการรักษา',r:amb};
+  if(logs.length===1)return {k:'info',t:'เริ่มบันทึกแล้ว',b:'บันทึกต่อเนื่องทุกวัน ระบบจะเริ่มวิเคราะห์แนวโน้มเมื่อมีข้อมูลตั้งแต่ 2 วันขึ้นไป',r:[]};
+  if(F.move-L.move>=1||L.rom-F.rom>=10)return {k:'ok',t:'ฟื้นตัวตามเกณฑ์',b:'ความปวดลดลงและองศาการเคลื่อนไหวดีขึ้น ทำตามแผนฟื้นฟูต่อไปและเพิ่มกิจกรรมทีละน้อย',r:[]};
+  return {k:'info',t:'อาการคงที่ ยังไม่เห็นแนวโน้มชัดเจน',b:'ทำตามแผนต่อและบันทึกต่อเนื่อง หากยังไม่ดีขึ้นใน 5-7 วัน ให้พบแพทย์',r:[]};
+}
+function chartSVG(logs){
+  var W=640,H=300,pl=46,pr=50,pt=14,pb=46,iw=W-pl-pr,ih=H-pt-pb;
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(logs.length?'กราฟความปวดและองศาการเคลื่อนไหว '+logs.length+' วัน':'กราฟยังไม่มีข้อมูล')+'">';
+  for(var i=0;i<=5;i++){var y=pt+ih-ih*i/5;s+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'"/><text class="at" x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end">'+(i*2)+'</text><text class="at" x="'+(W-pr+8)+'" y="'+(y+4)+'">'+(i*20)+'</text>'}
+  s+='<text class="at" transform="rotate(-90 12 '+(pt+ih/2)+')" x="12" y="'+(pt+ih/2)+'" text-anchor="middle">ระดับความปวด (0-10)</text>';
+  s+='<text class="at" transform="rotate(90 '+(W-10)+' '+(pt+ih/2)+')" x="'+(W-10)+'" y="'+(pt+ih/2)+'" text-anchor="middle">ROM (%)</text>';
+  if(!logs.length){s+='<text class="empty" x="'+(pl+iw/2)+'" y="'+(pt+ih/2)+'" text-anchor="middle">ยังไม่มีข้อมูล เริ่มบันทึกหรือโหลดข้อมูลตัวอย่าง</text></svg>';return s}
+  var days=logs.map(function(l){return l.day}),mn=Math.min.apply(null,days),mx=Math.max.apply(null,days);
+  var X=function(d){return mx===mn?pl+iw/2:pl+(d-mn)/(mx-mn)*iw};
+  var step=Math.ceil(logs.length/8);
+  logs.forEach(function(l,i){if(i%step===0||i===logs.length-1)s+='<text class="at" x="'+X(l.day)+'" y="'+(H-pb+20)+'" text-anchor="middle">วัน '+l.day+'</text>'});
+  var ser=[['rom','var(--c-rom)',100,'6 5',2.5],['rest','var(--c-rest)',10,'',2.5],['move','var(--c-move)',10,'',3]];
+  ser.forEach(function(q){
+    var pts=logs.map(function(l){return [X(l.day),pt+ih-(l[q[0]]/q[2])*ih]});
+    if(pts.length>1)s+='<path d="M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L')+'" fill="none" stroke="'+q[1]+'" stroke-width="'+q[4]+'" stroke-linejoin="round" stroke-linecap="round"'+(q[3]?' stroke-dasharray="'+q[3]+'"':'')+'/>';
+    pts.forEach(function(p,i){var last=i===pts.length-1;s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(last?6:3.6)+'" fill="'+q[1]+'" stroke="var(--surface)" stroke-width="2"/>'});
+  });
+  return s+'</svg>';
+}
+function renderTrack(){
+  if(!gate())return;
+  var c=C(),rk=S.current,logs=c.logs.slice().sort(function(a,b){return a.day-b.day});
+  $('#trkCase').textContent='แฟ้ม: '+(rk?REG[rk].n:'ทั่วไป (ยังไม่ระบุจุด)');
+  if(!dateTouched)$('#fDate').value=ymd(new Date());
+  if(!dateTouched||!$('#fDay').dataset.set){$('#fDay').value=nextDay()}
+  var A=analyze(logs),hasSample=logs.some(function(l){return l.sample});
+  var h='';
+  var samples='<div class="sbtns"><button class="sm g" type="button" data-sample="ok">'+ic('check')+'ตัวอย่าง: ฟื้นตัวตามเกณฑ์</button><button class="sm r" type="button" data-sample="bad">'+ic('warn')+'ตัวอย่าง: พบภาวะแทรกซ้อน</button></div>';
+  if(!A){
+    h='<div class="an"><div class="an-ic">'+ic('brain')+'</div><div><div class="tags"><span class="pill">ระบบวินิจฉัยอัจฉริยะระหว่างการรักษา</span><span class="pill warn">รอข้อมูลติดตาม ('+esc(rk?REG[rk].n:'ตำแหน่งที่บาดเจ็บ')+')</span></div>'+
+      '<h2>เริ่มบันทึกอาการรายวันของ “'+esc(rk?REG[rk].n:'ตำแหน่งที่บาดเจ็บ')+'” เพื่อวิเคราะห์แนวโน้มการฟื้นตัว</h2>'+
+      '<p class="sub">ระบบจะประมวลผลความเปลี่ยนแปลงของระดับความปวด องศาการเคลื่อนไหว (ROM) และอาการแทรกซ้อน เทียบกับไทม์ไลน์การซ่อมแซมเนื้อเยื่อ</p>'+samples+'<p class="note-s" id="sampleMsg" role="status"></p></div></div>';
+    $('#anCard').className='card';
+  }else{
+    h='<div class="an lv-'+A.k+'"><div class="an-ic">'+ic(A.k==='ok'?'check':A.k==='info'?'brain':'warn')+'</div><div><div class="tags"><span class="pill">ระบบวินิจฉัยอัจฉริยะระหว่างการรักษา</span><span class="pill '+(A.k==='ok'?'ok':A.k==='info'?'':'bad')+'">'+esc(rk?REG[rk].n:'แฟ้มทั่วไป')+' · บันทึกแล้ว '+logs.length+' วัน</span></div>'+
+      '<h2>'+A.t+'</h2><p class="sub" style="color:var(--fg)">'+A.b+'</p>'+
+      (A.r.length?'<ul class="why">'+A.r.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
+      (hasSample?'<p class="note-s">กำลังแสดงข้อมูลตัวอย่าง ไม่ใช่อาการจริงของคุณ กด “ล้างประวัติจุดนี้” เพื่อเริ่มบันทึกของจริง</p>':'')+
+      '<p class="note-s">การวิเคราะห์นี้เป็นกฎเบื้องต้นจากค่าที่บันทึก ไม่แทนการตรวจโดยแพทย์</p>'+(hasSample?samples:'')+'<p class="note-s" id="sampleMsg" role="status"></p></div></div>';
+    $('#anCard').className='card lv-'+A.k;
+  }
+  $('#anCard').innerHTML=h;
+  $('#chartBox').innerHTML=chartSVG(logs);
+  var hh=$('#hist');
+  if(!logs.length)hh.innerHTML='<div class="emptyhist">ยังไม่มีบันทึกอาการของ <b>'+esc(cname())+'</b> เริ่มกรอกข้อมูลด้านบน หรือกดปุ่มโหลดข้อมูลตัวอย่างด้านบน</div>';
+  else hh.innerHTML='<div class="hist">'+logs.slice().reverse().map(function(l){
+    return '<div class="he"><div class="he-h"><b>วัน '+l.day+'<small>'+dshow(l.date)+(l.sample?' · ตัวอย่าง':'')+'</small></b><button class="mini" type="button" data-del="'+l.day+'">'+ic('trash')+'ลบ</button></div>'+
+    '<div class="chips"><span class="chip">ปวดพัก '+l.rest+'/10</span><span class="chip">ปวดขยับ '+l.move+'/10</span><span class="chip">ROM '+l.rom+'%</span><span class="chip">'+SWL[l.swell]+'</span>'+(l.flags||[]).map(function(f){return '<span class="chip" style="color:var(--bad);border-color:var(--bad-ln)">'+esc(FLN[f]||f)+'</span>'}).join('')+'</div>'+
+    (l.note?'<p>'+esc(l.note)+'</p>':'')+'</div>'}).join('')+'</div>';
+  var cl=$('#clearHist');cl.disabled=!logs.length;cl.style.opacity=logs.length?1:.4;
+  clearArmed=false;cl.querySelector('span').textContent='ล้างประวัติจุดนี้';
+}
+function sample(kind){
+  var c=C(),msg=function(t){var m=$('#sampleMsg');if(m)m.textContent=t};
+  if(c.logs.some(function(l){return !l.sample})){msg('มีบันทึกจริงอยู่ ล้างประวัติจุดนี้ก่อนจึงจะโหลดตัวอย่างได้');return}
+  var t=new Date(),mk=function(o){return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-o))};
+  var rows=kind==='ok'?[[1,5,7,30,'same',[]],[2,4,6,40,'down',[]],[3,3,5,55,'down',[]],[5,2,3,70,'down',[]],[7,1,2,85,'none',[]]]
+                      :[[1,3,5,50,'same',[]],[2,4,6,40,'same',['night']],[3,6,7,30,'up',['night']],[4,7,8,20,'up',['hot','numb']]];
+  var last=rows[rows.length-1][0];
+  c.logs=rows.map(function(r){return {day:r[0],date:mk(last-r[0]),rest:r[1],move:r[2],rom:r[3],swell:r[4],flags:r[5],note:'',sample:true}});
+  save();renderTrack();paintCase();
+}
+var clearArmed=false;
+$('#anCard').addEventListener('click',function(e){var b=e.target.closest('[data-sample]');if(b)sample(b.dataset.sample)});
+$('#hist').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var c=C();c.logs=c.logs.filter(function(l){return String(l.day)!==b.dataset.del});save();renderTrack();paintCase()});
+$('#clearHist').addEventListener('click',function(){
+  var c=C();if(!c.logs.length)return;
+  var sp=this.querySelector('span');
+  if(!clearArmed){clearArmed=true;sp.textContent='กดอีกครั้งเพื่อยืนยันการลบ';var self=this;setTimeout(function(){if(clearArmed){clearArmed=false;sp.textContent='ล้างประวัติจุดนี้'}},4000);return}
+  c.logs=[];clearArmed=false;save();renderTrack();paintCase();
+});
+$('#fSave').addEventListener('click',function(){
+  var msg=$('#saveMsg'),date=$('#fDate').value,day=parseInt($('#fDay').value,10);
+  if(!date){msg.style.color='var(--bad)';msg.textContent='กรุณาเลือกวันที่บันทึก';return}
+  if(!(day>=1)){msg.style.color='var(--bad)';msg.textContent='วันที่ของการบาดเจ็บต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป';return}
+  var c=C();
+  var entry={day:day,date:date,rest:+$('#fRest').value,move:+$('#fMove').value,rom:+$('#fRom').value,swell:form.swell,flags:Object.keys(form.flags).filter(function(k){return form.flags[k]}),note:$('#fNote').value.trim().slice(0,400)};
+  c.logs=c.logs.filter(function(l){return l.day!==day&&!l.sample});
+  c.logs.push(entry);c.logs.sort(function(a,b){return a.day-b.day});save();
+  form.flags={};buildForm();$('#fNote').value='';
+  renderTrack();paintCase();
+  msg.style.color='var(--ok)';msg.textContent='บันทึกวันที่ '+day+' แล้ว ระบบประมวลผลแนวโน้มให้ด้านบนแล้ว';
+});
+
+/* ---------- rehab ---------- */
+function rehabItems(rk,i){var o=REH[rk];return (o&&o['p'+(i+1)])||PH[i].it}
+function renderRehab(){
+  var rk=S.current,c=C();
+  $('#rhCase').textContent=rk?'โปรแกรมเฉพาะจุด: '+REG[rk].n+(REH[rk]?'':' (ใช้ท่ามาตรฐานทั่วไป)'):'โปรแกรมมาตรฐานทั่วไป (เลือกตำแหน่งบาดเจ็บเพื่อดูท่าเฉพาะจุด)';
+  var w='';
+  if(c.res&&c.res.lvl>=2)w='<div class="alert" style="margin-top:14px">'+ic('warn')+'<div><b>ผลประเมินของจุดนี้ยังมีสัญญาณที่ควรพบแพทย์</b><span>ควรได้รับการตรวจหรือเอกซเรย์ และได้รับการยืนยันจากแพทย์ก่อนเริ่มบริหารหรือกลับไปเล่นกีฬา</span></div></div>';
+  $('#rhWarn').innerHTML=w;
+  $('#phases').innerHTML=PH.map(function(p,i){
+    var its=rehabItems(rk,i);
+    return '<div class="phase '+p.cls+'"><div class="ph-h"><span class="ph-n">'+p.n+'</span><span class="ph-t">'+p.tm+'</span></div><h3>'+p.t+'</h3><p class="goal">'+p.g+'</p>'+
+      '<div class="ck">'+its.map(function(t,j){var k='p'+i+'-'+j,on=!!c.rehab[k];return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(t)+'</span></label>'}).join('')+'</div>'+
+      '<p class="pass">'+ic(i===2?'shield':'arrow')+'<span>'+p.cr+'</span></p></div>'}).join('');
+  var n=c.rts.filter(Boolean).length;
+  var msg=n===5?'ผ่านครบทั้ง 5 ข้อ: เริ่มกลับไปเล่นได้แบบค่อยเป็นค่อยไป เพิ่มเวลาและความหนักทีละน้อย และปรึกษานักกายภาพหรือแพทย์เพื่อยืนยันก่อนลงแข่งจริง':n>=3?'ใกล้พร้อมแล้ว: ฝึกต่อจนผ่านครบทุกข้อก่อนกลับไปเล่นเต็มรูปแบบ':'ยังไม่พร้อมกลับไปเล่นเต็มรูปแบบ: ทำตามแผนฟื้นฟูต่อไป การรีบกลับไปเล่นเพิ่มโอกาสบาดเจ็บซ้ำ';
+  $('#rts').innerHTML='<div class="row"><div><span class="tg">Return to Sport Criteria</span><h2>เช็กลิสต์ประเมินความพร้อมก่อนกลับไปเล่นกีฬาเต็มรูปแบบ</h2><p class="s">ควรผ่านเกณฑ์ครบทั้ง 5 ข้อ เพื่อลดโอกาสเกิดการบาดเจ็บซ้ำ (Re-injury)</p></div>'+
+    '<div class="score'+(n===5?' full':'')+'"><small>ความพร้อมของคุณ</small><b>'+n+' / 5 ข้อ</b></div></div>'+
+    '<div class="ck">'+RTS.map(function(r,i){return '<label class="'+(c.rts[i]?'on':'')+'"><input type="checkbox" data-r="'+i+'"'+(c.rts[i]?' checked':'')+'><span><b>'+(i+1)+'. '+r[0]+':</b> '+r[1]+'</span></label>'}).join('')+'</div><p class="rts-msg">'+msg+'</p>';
+}
+$('#phases').addEventListener('change',function(e){var k=e.target.dataset.k;if(!k)return;var c=C();c.rehab[k]=e.target.checked;e.target.closest('label').classList.toggle('on',e.target.checked);save()});
+$('#rts').addEventListener('change',function(e){var r=e.target.dataset.r;if(r===undefined)return;var c=C();c.rts[+r]=e.target.checked;save();renderRehab()});
+
+/* ---------- liquid tab bar ---------- */
+var LQ={wrap:$('#lqWrap'),bar:$('#lq'),bead:$('#lqBead'),tail:$('#lqTail'),idx:0,near:0,x:0,v:0,tx:0,tl:0,tv:0,tw:0,bw:0,pad:5,drag:false,raf:0,last:0,sx:0,
+  k:140,z:.55,acc:['#15803d','#0f766e','#4d7c0f','#047857'],
+  still:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+function lqC(i){return LQ.pad+LQ.tw*(i+.5)}
+function lqNear(x){return Math.max(0,Math.min(3,Math.round((x-LQ.pad)/LQ.tw-.5)))}
+function lqLabels(i){
+  LQ.near=i;
+  $$('.tab').forEach(function(b,j){b.classList.toggle('on',j===i)});
+  LQ.wrap.style.setProperty('--lq-c',LQ.acc[i]);LQ.wrap.style.setProperty('--lq-sh',LQ.acc[i]+'66')}
+function lqDraw(){
+  var s=Math.min(.3,Math.abs(LQ.v)/2600),tw=LQ.bw*.72;
+  LQ.bead.style.transform='translateX('+(LQ.x-LQ.bw/2).toFixed(2)+'px) scale('+(1+s).toFixed(3)+','+(1-s*.55).toFixed(3)+')';
+  LQ.tail.style.transform='translateX('+(LQ.tl-tw/2).toFixed(2)+'px)'}
+function lqStep(ts){
+  var dt=LQ.last?Math.min(.034,(ts-LQ.last)/1000):.016;LQ.last=ts;
+  if(LQ.still){LQ.x=LQ.tl=LQ.tx;LQ.v=LQ.tv=0}
+  else{
+    var c=2*Math.sqrt(LQ.k)*LQ.z;
+    LQ.v+=(-LQ.k*(LQ.x-LQ.tx)-c*LQ.v)*dt;LQ.x+=LQ.v*dt;
+    var k2=LQ.k*.4,c2=2*Math.sqrt(k2)*.75;
+    LQ.tv+=(-k2*(LQ.tl-LQ.x)-c2*LQ.tv)*dt;LQ.tl+=LQ.tv*dt}
+  lqDraw();
+  var rest=Math.abs(LQ.x-LQ.tx)<.15&&Math.abs(LQ.v)<.8&&Math.abs(LQ.tl-LQ.x)<.15&&Math.abs(LQ.tv)<.8;
+  if(rest&&!LQ.drag){LQ.x=LQ.tl=LQ.tx;LQ.v=LQ.tv=0;lqDraw();LQ.raf=0;LQ.last=0;return}
+  LQ.raf=requestAnimationFrame(lqStep)}
+function lqKick(){if(!LQ.raf)LQ.raf=requestAnimationFrame(lqStep)}
+function lqMeasure(){
+  var w=LQ.bar.clientWidth;if(!w)return;
+  LQ.tw=(w-2*LQ.pad)/4;LQ.bw=LQ.tw-4;
+  LQ.bead.style.width=LQ.bw+'px';LQ.tail.style.width=(LQ.bw*.72)+'px';
+  var c=lqC(LQ.drag?LQ.near:LQ.idx);LQ.tx=c;LQ.x=LQ.tl=c;LQ.v=LQ.tv=0;lqDraw()}
+function lqSync(n){
+  if(typeof LQ==='undefined'||!LQ.tw)return;
+  LQ.idx=Math.max(0,TABS.indexOf(n));
+  if(!LQ.drag)LQ.tx=lqC(LQ.idx);
+  lqLabels(LQ.idx);lqKick()}
+function lqPos(e){var r=LQ.bar.getBoundingClientRect();return Math.max(lqC(0),Math.min(lqC(3),e.clientX-r.left))}
+LQ.bar.addEventListener('pointerdown',function(e){
+  if(e.button>0||!LQ.tw)return;
+  LQ.drag=true;
+  try{LQ.bar.setPointerCapture(e.pointerId)}catch(_){}
+  LQ.tx=lqPos(e);lqLabels(lqNear(LQ.tx));lqKick()});
+LQ.bar.addEventListener('pointermove',function(e){
+  if(!LQ.drag)return;
+  LQ.tx=lqPos(e);var i=lqNear(LQ.tx);if(i!==LQ.near)lqLabels(i)});
+function lqEnd(){
+  if(!LQ.drag)return;
+  LQ.drag=false;var i=lqNear(LQ.tx);
+  LQ.tx=lqC(i);lqKick();showTab(TABS[i])}
+LQ.bar.addEventListener('pointerup',lqEnd);
+LQ.bar.addEventListener('pointercancel',lqEnd);
+lqMeasure();lqLabels(0);
+if(window.ResizeObserver)new ResizeObserver(lqMeasure).observe(LQ.bar);else window.addEventListener('resize',lqMeasure);
+
+/* ---------- boot ---------- */
+function renderAll(){
+  paintCase();buildLists();renderResult();
+  if(!$('#p-firstaid').hidden)renderFirstAid();
+  if(!$('#p-track').hidden)renderTrack();
+  if(!$('#p-rehab').hidden)renderRehab();
+}
+buildMap();buildForm();syncSliders();tDraw();tLabel();
+renderAll();
+var h0=(location.hash||'').replace('#','');
+if(TABS.indexOf(h0)>=0&&h0!=='assess')showTab(h0,true);
+})();
+</script>
+
+</body></html>
